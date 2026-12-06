@@ -87,7 +87,9 @@ def with_licenses(
     if on_error not in ("skip", "raise"):
         raise ValueError(f"on_error must be 'skip' or 'raise', not {on_error!r}")
     fetch = info_for or (
-        lambda url: youtube_video_info(url, extra_opts=extra_opts, cookies_file=cookies_file)
+        lambda url: youtube_video_info(
+            url, extra_opts=extra_opts, cookies_file=cookies_file
+        )
     )
     kept: list[LicensedHit] = []
     for hit in hits:
@@ -96,9 +98,17 @@ def with_licenses(
         except Exception as exc:  # noqa: BLE001 - any fetch failure is "could not verify"
             if on_error == "raise":
                 raise
-            logger.warning("with_licenses: dropped %s, its info could not be fetched: %s", hit.url, exc)
+            logger.warning(
+                "with_licenses: dropped %s, its info could not be fetched: %s",
+                hit.url,
+                exc,
+            )
             continue
         if isinstance(license_, str) and license_ and keep(license_):
-            fields = {k: getattr(hit, k) for k in SearchHit.__dataclass_fields__ if hasattr(hit, k)}
+            fields = {
+                k: getattr(hit, k)
+                for k in SearchHit.__dataclass_fields__
+                if hasattr(hit, k)
+            }
             kept.append(LicensedHit(**fields, license=license_))
     return kept
