@@ -122,6 +122,7 @@ _INFO_FIELDS = (
     "original_url",
     "thumbnail",
     "language",
+    "license",
     "fps",
     "width",
     "height",

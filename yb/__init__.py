@@ -46,6 +46,7 @@ _LAZY = {
     "download_youtube_video": "yb.download",
     "download_youtube_audio": "yb.download",
     "youtube_video_info": "yb.download",
+    "with_licenses": "yb.download",
     "prepare_and_publish": "yb.youtube",
     "publish_content": "yb.youtube",
     "update_video_fields": "yb.youtube",
