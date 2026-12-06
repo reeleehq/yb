@@ -44,6 +44,14 @@ To go from a name to a download, search first ([`search_youtube()`](#yb.download
 >>> download_youtube_audio(hits[0].url)
 ```
 
+YouTube’s Creative Commons filter is the uploader’s declaration; to check it, pass the hits
+you kept to [`with_licenses()`](#yb.download.with_licenses) (one info request per hit), which keeps those whose full
+info declares a matching `license`:
+
+```pycon
+>>> reusable = with_licenses(search_youtube("footwork", creative_commons=True))
+```
+
 A service turning user-supplied links into audio uses
 [`download_audio_bounded()`](#yb.download.download_audio_bounded): duration and size caps, mp3 output, and a
 copyright notice, with the caps immune to caller `extra_opts`.
@@ -54,39 +62,41 @@ how to install it. The first download in a process runs it and warns.
 
 ### Functions
 
-| [`youtube_storyboard`](#yb.download.youtube_storyboard)(url, \*[, format_id, ...])   | Fetch a video's storyboard (metadata plus its sprite sheets; no video).          |
-|--------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
-| [`storyboard_formats`](#yb.download.storyboard_formats)(info)                        | The storyboard formats in a yt-dlp info dict, largest first.                     |
-| [`download_youtube_video`](#yb.download.download_youtube_video)(url, \*[, ...])          | Download a YouTube video to `download_dir` (default `~/Downloads`).              |
-| [`download_youtube_audio`](#yb.download.download_youtube_audio)(url, \*[, ...])          | Download only a video's audio (no video stream).                                 |
-| [`download_youtube_subtitles`](#yb.download.download_youtube_subtitles)(url, \*[, ...])      | Download only a video's subtitles (no media); returns the files written.         |
-| [`youtube_video_info`](#yb.download.youtube_video_info)(url, \*[, extra_opts, ...])  | Fetch a video's metadata without downloading it.                                 |
-| [`download_youtube_playlist`](#yb.download.download_youtube_playlist)(url, \*[, ...])       | Download all (or a selected subset of) a YouTube playlist's videos.              |
-| [`youtube_playlist_info`](#yb.download.youtube_playlist_info)(url, \*[, ...])           | Fetch a playlist's per-video metadata without downloading.                       |
-| [`search_youtube`](#yb.download.search_youtube)(query, \*[, limit, sp, ...])     | Search YouTube by name; returns up to `limit` hits, best match first.            |
-| [`download_audio_bounded`](#yb.download.download_audio_bounded)(url, \*, download_dir)   | Download the audio of one video link as mp3, refusing what exceeds the caps.     |
-| [`require_http_url`](#yb.download.require_http_url)(url)                           | Default target check: an http(s) URL with a host.                                |
-| [`install_subtitle_fallback`](#yb.download.install_subtitle_fallback)(ydl, \*, ...[, ...])  | Make `ydl` survive a failed subtitle fetch; returns the failures as they happen. |
-| [`default_download_dir`](#yb.download.default_download_dir)()                          | Resolve the default download directory (`$YB_DOWNLOAD_DIR` or `~/Downloads`).    |
-| [`convert_audio`](#yb.download.convert_audio)(src, audio_format, \*[, ...])     | Convert `src` to `audio_format`, returning the resulting path.                   |
-| [`check_requirements`](#yb.download.check_requirements)(\*[, warn, which, ...])      | Check what YouTube downloads need, and say how to fix what's missing.            |
-| [`check_cookies`](#yb.download.check_cookies)([cookies_file, probe_url, ...])   | Problems with the cookies downloads would use (empty when they work).            |
-| [`check_po_token_server`](#yb.download.check_po_token_server)([base_url, urlopen, ...]) | Problems reaching the PO-token provider's server (`GET <base_url>/ping`).        |
-| [`find_js_runtime`](#yb.download.find_js_runtime)(\*[, which, search_dirs])       | Find Deno on `PATH`, else in its standard install location.                      |
-| [`parse_timestamp`](#yb.download.parse_timestamp)(value)                          | Seconds from a number or a `"[[h:]m:]s[.fraction]"` string.                      |
+| [`youtube_storyboard`](#yb.download.youtube_storyboard)(url, \*[, format_id, ...])      | Fetch a video's storyboard (metadata plus its sprite sheets; no video).          |
+|-----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| [`storyboard_formats`](#yb.download.storyboard_formats)(info)                           | The storyboard formats in a yt-dlp info dict, largest first.                     |
+| [`download_youtube_video`](#yb.download.download_youtube_video)(url, \*[, ...])             | Download a YouTube video to `download_dir` (default `~/Downloads`).              |
+| [`download_youtube_audio`](#yb.download.download_youtube_audio)(url, \*[, ...])             | Download only a video's audio (no video stream).                                 |
+| [`download_youtube_subtitles`](#yb.download.download_youtube_subtitles)(url, \*[, ...])         | Download only a video's subtitles (no media); returns the files written.         |
+| [`youtube_video_info`](#yb.download.youtube_video_info)(url, \*[, extra_opts, ...])     | Fetch a video's metadata without downloading it.                                 |
+| [`download_youtube_playlist`](#yb.download.download_youtube_playlist)(url, \*[, ...])          | Download all (or a selected subset of) a YouTube playlist's videos.              |
+| [`youtube_playlist_info`](#yb.download.youtube_playlist_info)(url, \*[, ...])              | Fetch a playlist's per-video metadata without downloading.                       |
+| [`search_youtube`](#yb.download.search_youtube)(query, \*[, limit, sp, ...])        | Search YouTube by name; returns up to `limit` hits, best match first.            |
+| [`with_licenses`](#yb.download.with_licenses)(hits, \*[, matching, on_error, ...]) | The `hits` whose full info declares a licence matching `matching`, in order.     |
+| [`download_audio_bounded`](#yb.download.download_audio_bounded)(url, \*, download_dir)      | Download the audio of one video link as mp3, refusing what exceeds the caps.     |
+| [`require_http_url`](#yb.download.require_http_url)(url)                              | Default target check: an http(s) URL with a host.                                |
+| [`install_subtitle_fallback`](#yb.download.install_subtitle_fallback)(ydl, \*, ...[, ...])     | Make `ydl` survive a failed subtitle fetch; returns the failures as they happen. |
+| [`default_download_dir`](#yb.download.default_download_dir)()                             | Resolve the default download directory (`$YB_DOWNLOAD_DIR` or `~/Downloads`).    |
+| [`convert_audio`](#yb.download.convert_audio)(src, audio_format, \*[, ...])        | Convert `src` to `audio_format`, returning the resulting path.                   |
+| [`check_requirements`](#yb.download.check_requirements)(\*[, warn, which, ...])         | Check what YouTube downloads need, and say how to fix what's missing.            |
+| [`check_cookies`](#yb.download.check_cookies)([cookies_file, probe_url, ...])      | Problems with the cookies downloads would use (empty when they work).            |
+| [`check_po_token_server`](#yb.download.check_po_token_server)([base_url, urlopen, ...])    | Problems reaching the PO-token provider's server (`GET <base_url>/ping`).        |
+| [`find_js_runtime`](#yb.download.find_js_runtime)(\*[, which, search_dirs])          | Find Deno on `PATH`, else in its standard install location.                      |
+| [`parse_timestamp`](#yb.download.parse_timestamp)(value)                             | Seconds from a number or a `"[[h:]m:]s[.fraction]"` string.                      |
 
 ### Classes
 
-| [`Storyboard`](#yb.download.Storyboard)(video_id, url, title, duration, ...)   | A video's storyboard: its sheets, their tiling, and the video's identity and licence.                                   |
-|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| [`StoryboardSheet`](#yb.download.StoryboardSheet)(start, duration, image_bytes)     | One sprite sheet: `rows` x `columns` frames covering `duration` s from `start`.                                         |
-| [`AudioDownload`](#yb.download.AudioDownload)(path, title, duration_s, ...)       | A bounded audio download.                                                                                               |
-| [`SearchHit`](#yb.download.SearchHit)(id, title, duration, channel, url)      | One row of [`search_youtube()`](#yb.download.search_youtube) (flat extraction: no per-video fetch).     |
-| [`SubtitleFailure`](#yb.download.SubtitleFailure)(video_id, error)                  | An item whose subtitle fetch failed (see [`install_subtitle_fallback()`](#yb.download.install_subtitle_fallback)). |
-| [`DownloadResult`](#yb.download.DownloadResult)(path, info[, sidecars, ...])       | Outcome of a download.                                                                                                  |
-| [`JsRuntime`](#yb.download.JsRuntime)(name, path, on_path)                    | A JavaScript runtime found for yt-dlp.                                                                                  |
-| [`Pace`](#yb.download.Pace)([sleep_interval, max_sleep_interval, ...])   | How gently to talk to YouTube.                                                                                          |
-| [`TimeRange`](#yb.download.TimeRange)([start, end])                           | A span of a video, in seconds.                                                                                          |
+| [`Storyboard`](#yb.download.Storyboard)(video_id, url, title, duration, ...)   | A video's storyboard: its sheets, their tiling, and the video's identity and licence.                                                 |
+|----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| [`StoryboardSheet`](#yb.download.StoryboardSheet)(start, duration, image_bytes)     | One sprite sheet: `rows` x `columns` frames covering `duration` s from `start`.                                                       |
+| [`LicensedHit`](#yb.download.LicensedHit)(id, title, duration, channel, url)    | A [`SearchHit`](yb.download.youtube.html.md#yb.download.youtube.SearchHit) with the `license` its full info declares. |
+| [`AudioDownload`](#yb.download.AudioDownload)(path, title, duration_s, ...)       | A bounded audio download.                                                                                                             |
+| [`SearchHit`](#yb.download.SearchHit)(id, title, duration, channel, url)      | One row of [`search_youtube()`](#yb.download.search_youtube) (flat extraction: no per-video fetch).                   |
+| [`SubtitleFailure`](#yb.download.SubtitleFailure)(video_id, error)                  | An item whose subtitle fetch failed (see [`install_subtitle_fallback()`](#yb.download.install_subtitle_fallback)).               |
+| [`DownloadResult`](#yb.download.DownloadResult)(path, info[, sidecars, ...])       | Outcome of a download.                                                                                                                |
+| [`JsRuntime`](#yb.download.JsRuntime)(name, path, on_path)                    | A JavaScript runtime found for yt-dlp.                                                                                                |
+| [`Pace`](#yb.download.Pace)([sleep_interval, max_sleep_interval, ...])   | How gently to talk to YouTube.                                                                                                        |
+| [`TimeRange`](#yb.download.TimeRange)([start, end])                           | A span of a video, in seconds.                                                                                                        |
 
 ### Exceptions
 
@@ -250,6 +260,12 @@ Whether yt-dlp would find it by name on `PATH` unaided.
 
 * **Type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
+### *class* yb.download.LicensedHit(id, title, duration, channel, url, view_count=None, upload_date=None, license=None)
+
+Bases: [`SearchHit`](yb.download.youtube.html.md#yb.download.youtube.SearchHit)
+
+A [`SearchHit`](yb.download.youtube.html.md#yb.download.youtube.SearchHit) with the `license` its full info declares.
 
 ### *class* yb.download.Pace(sleep_interval=None, max_sleep_interval=None, sleep_requests=None, limit_rate=None)
 
@@ -959,6 +975,25 @@ The storyboard formats in a yt-dlp info dict, largest first.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
+### yb.download.with_licenses(hits, , matching='creative commons', on_error='skip', info_for=None, extra_opts=None, cookies_file=None)
+
+The `hits` whose full info declares a licence matching `matching`, in order.
+
+One `youtube_video_info` request per hit. A hit with no `license` (YouTube’s standard
+licence reads as none) never matches.
+
+* **Parameters:**
+  * **hits** ([`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`SearchHit`](yb.download.youtube.html.md#yb.download.youtube.SearchHit)]) – Search hits ([`search_youtube()`](#yb.download.search_youtube)), or anything with a `url`.
+  * **matching** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]) – A substring of the licence string (case-insensitive; default
+    `"creative commons"`), several of them (any matches), or a function of the
+    licence string returning whether to keep.
+  * **on_error** ([`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'skip'`, `'raise'`]) – What a failed fetch does: `"skip"` drops that hit (and logs a warning),
+    `"raise"` lets the error out. An unverifiable hit is never kept.
+  * **info_for** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – The fetch, `url -> info dict` (a seam: default [`youtube_video_info()`](#yb.download.youtube_video_info)
+    with `extra_opts` and `cookies_file`).
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`LicensedHit`](yb.download.licenses.html.md#yb.download.licenses.LicensedHit)]
+
 ### yb.download.youtube_playlist_info(url, , playlist_items=None, flat=True, extra_opts=None, cookies_file=None)
 
 Fetch a playlist’s per-video metadata without downloading.
@@ -1012,6 +1047,7 @@ the title/duration/chapters before deciding to download.
 | [`bounded`](yb.download.bounded.html.md#module-yb.download.bounded)           | Link-to-audio with the safety policy applied once: [`download_audio_bounded()`](#yb.download.download_audio_bounded).   |
 |-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
 | [`egress`](yb.download.egress.html.md#module-yb.download.egress)             | Connect-time address checks: the address a request connects to is the one checked.                                              |
+| [`licenses`](yb.download.licenses.html.md#module-yb.download.licenses)         | Check the licence of search hits against their full info ([`with_licenses()`](#yb.download.with_licenses)).    |
 | [`pacing`](yb.download.pacing.html.md#module-yb.download.pacing)             | Polite pacing for yt-dlp downloads, and a useful message when YouTube pushes back.                                              |
 | [`probe`](yb.download.probe.html.md#module-yb.download.probe)               | Online checks for servers: do the configured cookies still get past YouTube?                                                    |
 | [`ranges`](yb.download.ranges.html.md#module-yb.download.ranges)             | Download just a time range of a video: parse start/end, build yt-dlp's options.                                                 |

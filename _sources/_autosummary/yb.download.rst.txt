@@ -17,6 +17,7 @@ yb.download
       download_youtube_playlist
       youtube_playlist_info
       search_youtube
+      with_licenses
       download_audio_bounded
       require_http_url
       install_subtitle_fallback
@@ -34,6 +35,7 @@ yb.download
    
       Storyboard
       StoryboardSheet
+      LicensedHit
       AudioDownload
       SearchHit
       SubtitleFailure
@@ -64,6 +66,7 @@ yb.download
 
    bounded
    egress
+   licenses
    pacing
    probe
    ranges

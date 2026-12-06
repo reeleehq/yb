@@ -556,6 +556,25 @@ Insert a caption track, or update the existing same-language one.
 * **Returns:**
   The inserted/updated caption resource.
 
+### yb.with_licenses(hits, , matching='creative commons', on_error='skip', info_for=None, extra_opts=None, cookies_file=None)
+
+The `hits` whose full info declares a licence matching `matching`, in order.
+
+One `youtube_video_info` request per hit. A hit with no `license` (YouTube’s standard
+licence reads as none) never matches.
+
+* **Parameters:**
+  * **hits** ([`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`SearchHit`](yb.download.youtube.html.md#yb.download.youtube.SearchHit)]) – Search hits ([`search_youtube()`](yb.download.html.md#yb.download.search_youtube)), or anything with a `url`.
+  * **matching** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]) – A substring of the licence string (case-insensitive; default
+    `"creative commons"`), several of them (any matches), or a function of the
+    licence string returning whether to keep.
+  * **on_error** ([`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'skip'`, `'raise'`]) – What a failed fetch does: `"skip"` drops that hit (and logs a warning),
+    `"raise"` lets the error out. An unverifiable hit is never kept.
+  * **info_for** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – The fetch, `url -> info dict` (a seam: default [`youtube_video_info()`](#yb.youtube_video_info)
+    with `extra_opts` and `cookies_file`).
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`LicensedHit`](yb.download.licenses.html.md#yb.download.licenses.LicensedHit)]
+
 ### yb.youtube_video_info(url, , extra_opts=None, cookies_file=None)
 
 Fetch a video’s metadata without downloading it.

@@ -1,0 +1,25 @@
+yb.download.licenses
+====================
+
+.. automodule:: yb.download.licenses
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      CREATIVE_COMMONS
+      LicenseMatch
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      with_licenses
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      LicensedHit
+   
