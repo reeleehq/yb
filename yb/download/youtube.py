@@ -57,6 +57,17 @@ OnSubtitleError = Literal["raise", "warn"]
 
 _ON_SUBTITLE_ERROR_CHOICES = frozenset({"raise", "warn"})
 
+#: What a refused media download does (``download_youtube_video(on_media_refused=...)``).
+OnMediaRefused = Literal["raise", "subtitles"]
+
+_ON_MEDIA_REFUSED_CHOICES = frozenset({"raise", "subtitles"})
+
+#: Phrases in yt-dlp's error when YouTube refuses the *media* after the metadata loaded: the
+#: video data answered 403, or no format could be had. (yt-dlp words these
+#: ``unable to download video data: HTTP Error 403: Forbidden`` and ``Requested format is not
+#: available``; not pinned against a live 403, so a refusal worded otherwise still raises.)
+MEDIA_REFUSED_MARKERS = ("HTTP Error 403", "Requested format is not available")
+
 #: How yt-dlp's error starts when a subtitle fetch (not the video) failed.
 SUBTITLE_FAILURE_MARKER = "Unable to download video subtitles"
 
@@ -151,7 +162,8 @@ class DownloadResult:
     """Outcome of a download.
 
     Attributes:
-        path: The downloaded media file.
+        path: The downloaded media file; ``None`` when the media was refused and only
+            the subtitles were fetched (``on_media_refused="subtitles"``).
         info: A trimmed metadata dict (see :data:`_INFO_FIELDS`).
         sidecars: Map of extra artifacts written (``info_json``, ``thumbnail``,
             ``description``, ``subtitles`` → path(s)).
@@ -159,12 +171,14 @@ class DownloadResult:
             when the video was downloaded without them
             (``on_subtitle_error="warn"``); fetch them later with
             :func:`download_youtube_subtitles`.
+        media_error: Why there is no media (yt-dlp's message), when ``path`` is ``None``.
     """
 
-    path: Path
+    path: Path | None
     info: dict[str, Any]
     sidecars: dict[str, Any] = field(default_factory=dict)
     subtitles_error: str | None = None
+    media_error: str | None = None
 
     @property
     def video_id(self) -> str:
@@ -416,6 +430,7 @@ def download_youtube_video(
     cookies_file: CookiesFile = None,
     pace: Pace | str | None = None,
     on_subtitle_error: OnSubtitleError = "warn",
+    on_media_refused: OnMediaRefused = "raise",
 ) -> DownloadResult:
     """Download a YouTube video to ``download_dir`` (default ``~/Downloads``).
 
@@ -474,10 +489,19 @@ def download_youtube_video(
             ``result.subtitles_error``; ``"raise"`` propagates the error (a
             :class:`~yb.download.RateLimitedError` for a 429, saying only the
             subtitles were refused). See :func:`install_subtitle_fallback`.
+        on_media_refused: When the metadata loads but YouTube refuses the media (a 403
+            on the video data, or "Requested format is not available", see
+            :data:`MEDIA_REFUSED_MARKERS`): ``"raise"`` (default) propagates the
+            error; ``"subtitles"`` fetches the subtitles for ``subtitle_langs``
+            (as :func:`download_youtube_subtitles`, auto-generated ones too) and
+            returns a result whose ``path`` is ``None`` and whose ``media_error``
+            says why, so a caller that only needs the text still gets it. A block
+            (429 or a bot wall) is never a refusal: it raises
+            :class:`~yb.download.RateLimitedError` either way.
 
     Returns:
-        A :class:`DownloadResult` with the media path, trimmed ``info``, and any
-        ``sidecars`` written.
+        A :class:`DownloadResult` with the media path (``None`` after a refusal with
+        ``on_media_refused="subtitles"``), trimmed ``info``, and any ``sidecars`` written.
 
     Raises:
         ValueError: If ``start``/``end`` is not a timestamp, ``end`` is not
@@ -489,6 +513,7 @@ def download_youtube_video(
     if time_range is None and precise_cuts:
         raise ValueError("precise_cuts needs a start and/or end to cut at")
     _check_choice("on_subtitle_error", on_subtitle_error, _ON_SUBTITLE_ERROR_CHOICES)
+    _check_choice("on_media_refused", on_media_refused, _ON_MEDIA_REFUSED_CHOICES)
 
     out_dir = _output_dir(download_dir)
 
@@ -517,12 +542,30 @@ def download_youtube_video(
             )
     opts.update(pace_opts(pace))
 
+    refused: str | None = None
     with (
         explain_rate_limit(),
         youtube_dl(opts, extra_opts=extra_opts, cookies_file=cookies_file) as ydl,
     ):
         failures = install_subtitle_fallback(ydl, on_subtitle_error=on_subtitle_error)
-        info = ydl.extract_info(url, download=True)
+        try:
+            info = ydl.extract_info(url, download=True)
+        except Exception as exc:
+            refused = _media_refusal(exc)
+            if on_media_refused != "subtitles" or refused is None:
+                raise
+    if refused is not None:
+        return _subtitles_only_result(
+            url,
+            refused,
+            download_dir=out_dir,
+            subtitle_langs=subtitle_langs,
+            filename_template=filename_template,
+            quiet=quiet,
+            extra_opts=extra_opts,
+            cookies_file=cookies_file,
+            pace=pace,
+        )
     subtitles_error = failures[0].error if failures else None
     path = resolve_output_path(info, ydl, out_dir, merge_to)
     sidecars = _collect_sidecars(
@@ -538,6 +581,37 @@ def download_youtube_video(
         trimmed[INFO_RANGE_KEY] = time_range.as_info()
     return DownloadResult(
         path=path, info=trimmed, sidecars=sidecars, subtitles_error=subtitles_error
+    )
+
+
+def _media_refusal(exc: BaseException) -> str | None:
+    """yt-dlp's message when ``exc`` is the media being refused (not a block), else ``None``."""
+    if isinstance(exc, RateLimitedError) or BLOCK_PATTERNS.search(str(exc)):
+        return None
+    message = str(exc)
+    return message.strip() if any(m in message for m in MEDIA_REFUSED_MARKERS) else None
+
+
+def _subtitles_only_result(
+    url: str, media_error: str, *, download_dir: Path, subtitle_langs: tuple[str, ...],
+    filename_template: str, quiet: bool, extra_opts: dict | None,
+    cookies_file: CookiesFile, pace: Pace | str | None,
+) -> DownloadResult:
+    """The result of a refused media download: the subtitles, no ``path``, and why."""
+    files = download_youtube_subtitles(
+        url,
+        download_dir=download_dir,
+        subtitle_langs=subtitle_langs,
+        filename_template=filename_template,
+        quiet=quiet,
+        extra_opts=extra_opts,
+        cookies_file=cookies_file,
+        pace=pace,
+    )
+    info = youtube_video_info(url, extra_opts=extra_opts, cookies_file=cookies_file)
+    return DownloadResult(
+        path=None, info=info, sidecars={"subtitles": files} if files else {},
+        media_error=media_error,
     )
 
 

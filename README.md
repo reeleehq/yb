@@ -100,6 +100,8 @@ download_youtube_audio(url, audio_format="mp3", bitrate="320k")
 
 **Subtitles are best-effort** (`download_youtube_video`, `download_youtube_audio`, `download_youtube_playlist`). YouTube rate-limits its captions endpoint before the video one, so when only the subtitle fetch fails the video is downloaded without them: `result.subtitles_error` says why, a warning is issued, and `download_youtube_subtitles` fetches them later. The retry is in place (same item, same name, nothing extracted twice), in a playlist too. Pass `on_subtitle_error="raise"` when the subtitles are not optional (a playlist then raises `PlaylistSubtitleError`, carrying the items that did download).
 
+**When the media is refused but the metadata loads** (a 403 on the video data, or "Requested format is not available"), `download_youtube_video` raises by default. Pass `on_media_refused="subtitles"` to get the subtitles instead: the result has `path=None`, `media_error` saying why, and the files in `sidecars["subtitles"]`. A 429 or bot wall always raises `RateLimitedError`.
+
 The destination defaults to `$YB_DOWNLOAD_DIR` (else `~/Downloads`). Every knob
 — format, filename template, which sidecar metadata to also save — is
 overridable, and any raw yt-dlp option can be passed via `extra_opts=`.
