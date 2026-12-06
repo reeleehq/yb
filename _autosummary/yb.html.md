@@ -289,7 +289,7 @@ Pass `audio_format` to get a specific format instead:
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `on_error` is not `"raise"` or `"warn"`.
   * [**AudioConversionError**](yb.audio_convert.html.md#yb.audio_convert.AudioConversionError) – If conversion fails and `on_error="raise"`.
 
-### yb.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn')
+### yb.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn', on_media_refused='raise')
 
 Download a YouTube video to `download_dir` (default `~/Downloads`).
 
@@ -356,11 +356,20 @@ named `Title (video_id).mp4` in `~/Downloads`.
     `result.subtitles_error`; `"raise"` propagates the error (a
     [`RateLimitedError`](yb.download.html.md#yb.download.RateLimitedError) for a 429, saying only the
     subtitles were refused). See `install_subtitle_fallback()`.
+  * **on_media_refused** ([`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'raise'`, `'subtitles'`]) – When the metadata loads but YouTube refuses the media (a 403
+    on the video data, or “Requested format is not available”, see
+    `MEDIA_REFUSED_MARKERS`): `"raise"` (default) propagates the
+    error; `"subtitles"` fetches the subtitles for `subtitle_langs`
+    (as `download_youtube_subtitles()`, auto-generated ones too) and
+    returns a result whose `path` is `None` and whose `media_error`
+    says why, so a caller that only needs the text still gets it. A block
+    (429 or a bot wall) is never a refusal: it raises
+    [`RateLimitedError`](yb.download.html.md#yb.download.RateLimitedError) either way.
 * **Return type:**
   [`DownloadResult`](yb.download.youtube.html.md#yb.download.youtube.DownloadResult)
 * **Returns:**
-  A `DownloadResult` with the media path, trimmed `info`, and any
-  `sidecars` written.
+  A `DownloadResult` with the media path (`None` after a refusal with
+  `on_media_refused="subtitles"`), trimmed `info`, and any `sidecars` written.
 * **Raises:**
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `start`/`end` is not a timestamp, `end` is not
         after `start`, or `on_subtitle_error` is unknown. Raised before

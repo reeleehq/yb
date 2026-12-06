@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-06T08:01:51Z",
+  "built_at": "2026-12-06T08:05:03Z",
   "package": {
     "name": "yb",
-    "version": "0.1.50",
+    "version": "0.1.51",
     "display_name": "yb",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "37f9c6c7a9b47d8fdbeb6837554424fc125508ae",
-    "short_commit": "37f9c6c",
+    "commit": "dc89b4e878f4e4524022e84584da724b2b1a94e7",
+    "short_commit": "dc89b4e",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/yb",
-    "commit_url": "https://github.com/reeleehq/yb/commit/37f9c6c7a9b47d8fdbeb6837554424fc125508ae",
+    "commit_url": "https://github.com/reeleehq/yb/commit/dc89b4e878f4e4524022e84584da724b2b1a94e7",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/yb",
-    "sha": "37f9c6c7a9b47d8fdbeb6837554424fc125508ae",
+    "sha": "dc89b4e878f4e4524022e84584da724b2b1a94e7",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47625567710",
-    "run_url": "https://github.com/reeleehq/yb/actions/runs/47625567710",
+    "run_id": "47625877276",
+    "run_url": "https://github.com/reeleehq/yb/actions/runs/47625877276",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,18 +56,20 @@
   },
   "site": {
     "modules_documented": 31,
-    "objects_documented": 458
+    "objects_documented": 462
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.50",
-    "relation": "same",
+    "latest": "0.1.52",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/yb && cd yb\ngit checkout 37f9c6c7a9b47d8fdbeb6837554424fc125508ae\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/yb && cd yb\ngit checkout dc89b4e878f4e4524022e84584da724b2b1a94e7\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.1.51) is behind the latest release on PyPI (0.1.52): `pip install yb` gives newer code than these docs describe."
+    ]
   }
 }

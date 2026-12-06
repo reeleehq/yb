@@ -1,4 +1,4 @@
-> built 2026-12-06 08:01 UTC from 37f9c6c (main) · yb 0.1.50. Details: build_info.json
+> built 2026-12-06 08:05 UTC from dc89b4e (main) · yb 0.1.51. Details: build_info.json
 
 # index.html.md
 
@@ -79,8 +79,10 @@ search_youtube(
 search_youtube(
     "house dance footwork", limit=20, creative_commons=True, min_s=45, max_s=900
 )  # YouTube's Creative Commons filter + a duration window (reads past 20 rows to fill it)
-with_licenses(hits)  # the filter is the uploader's word: keep the hits whose full info declares a CC licence
-                     # (one info request per hit, so call it on the hits you kept after screening)
+with_licenses(
+    hits
+)  # the filter is the uploader's word: keep the hits whose full info declares a CC licence
+# (one info request per hit, so call it on the hits you kept after screening)
 search_youtube(
     "lofi", limit=10, sp="EgIIAg==", keep=lambda h: (h.view_count or 0) > 1000
 )  # any YouTube filter (sp, from its filter menu's links) + your own predicate
@@ -105,6 +107,8 @@ download_youtube_audio(url, audio_format="mp3", bitrate="320k")
 **Links from untrusted users.** `download_audio_bounded` is the one to call from a service: `validate_target` (your SSRF policy; the default only requires http(s)) is applied to every URL yt-dlp requests, including the media a page points at and where a redirect chain ends (the hops in between are requested blind, their content never returned); the byte cap and the `timeout_s` wall-clock budget hold even when the size is unknown; formats needing an external downloader are never selected; no cookies are sent unless you pass `cookies_file=`. It raises `ValueError` subclasses for every refusal (`AudioTargetError`, `AudioLimitError`, `AudioSourceError`), `RateLimitedError` when the source pushes back, and `ImportError` (with the install command) when yt-dlp is missing.
 
 **Subtitles are best-effort** (`download_youtube_video`, `download_youtube_audio`, `download_youtube_playlist`). YouTube rate-limits its captions endpoint before the video one, so when only the subtitle fetch fails the video is downloaded without them: `result.subtitles_error` says why, a warning is issued, and `download_youtube_subtitles` fetches them later. The retry is in place (same item, same name, nothing extracted twice), in a playlist too. Pass `on_subtitle_error="raise"` when the subtitles are not optional (a playlist then raises `PlaylistSubtitleError`, carrying the items that did download).
+
+**When the media is refused but the metadata loads** (a 403 on the video data, or “Requested format is not available”), `download_youtube_video` raises by default. Pass `on_media_refused="subtitles"` to get the subtitles instead: the result has `path=None`, `media_error` saying why, and the files in `sidecars["subtitles"]`. A 429 or bot wall always raises `RateLimitedError`.
 
 The destination defaults to `$YB_DOWNLOAD_DIR` (else `~/Downloads`). Every knob
 — format, filename template, which sidecar metadata to also save — is
@@ -1403,7 +1407,7 @@ Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWa
 
 A download prerequisite (JS runtime, solver scripts) looks missing.
 
-### *class* yb.download.DownloadResult(path, info, sidecars=dict(), subtitles_error=None)
+### *class* yb.download.DownloadResult(path, info, sidecars=dict(), subtitles_error=None, media_error=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1411,10 +1415,11 @@ Outcome of a download.
 
 #### path
 
-The downloaded media file.
+The downloaded media file; `None` when the media was refused and only
+the subtitles were fetched (`on_media_refused="subtitles"`).
 
 * **Type:**
-  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 #### info
 
@@ -1437,6 +1442,13 @@ Why some or all of the requested subtitles are missing,
 when the video was downloaded without them
 (`on_subtitle_error="warn"`); fetch them later with
 [`download_youtube_subtitles()`](_autosummary/yb.download.html.md#yb.download.download_youtube_subtitles).
+
+* **Type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+#### media_error
+
+Why there is no media (yt-dlp’s message), when `path` is `None`.
 
 * **Type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -1972,7 +1984,7 @@ the same folder, named like the video so they sit beside it:
 * **Raises:**
   [**RateLimitedError**](_autosummary/yb.download.html.md#yb.download.RateLimitedError) – On HTTP 429 or a “confirm you’re not a bot” wall.
 
-### yb.download.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn')
+### yb.download.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn', on_media_refused='raise')
 
 Download a YouTube video to `download_dir` (default `~/Downloads`).
 
@@ -2039,11 +2051,20 @@ named `Title (video_id).mp4` in `~/Downloads`.
     `result.subtitles_error`; `"raise"` propagates the error (a
     [`RateLimitedError`](_autosummary/yb.download.html.md#yb.download.RateLimitedError) for a 429, saying only the
     subtitles were refused). See [`install_subtitle_fallback()`](_autosummary/yb.download.html.md#yb.download.install_subtitle_fallback).
+  * **on_media_refused** ([`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'raise'`, `'subtitles'`]) – When the metadata loads but YouTube refuses the media (a 403
+    on the video data, or “Requested format is not available”, see
+    `MEDIA_REFUSED_MARKERS`): `"raise"` (default) propagates the
+    error; `"subtitles"` fetches the subtitles for `subtitle_langs`
+    (as [`download_youtube_subtitles()`](_autosummary/yb.download.html.md#yb.download.download_youtube_subtitles), auto-generated ones too) and
+    returns a result whose `path` is `None` and whose `media_error`
+    says why, so a caller that only needs the text still gets it. A block
+    (429 or a bot wall) is never a refusal: it raises
+    [`RateLimitedError`](_autosummary/yb.download.html.md#yb.download.RateLimitedError) either way.
 * **Return type:**
   [`DownloadResult`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.DownloadResult)
 * **Returns:**
-  A [`DownloadResult`](_autosummary/yb.download.html.md#yb.download.DownloadResult) with the media path, trimmed `info`, and any
-  `sidecars` written.
+  A [`DownloadResult`](_autosummary/yb.download.html.md#yb.download.DownloadResult) with the media path (`None` after a refusal with
+  `on_media_refused="subtitles"`), trimmed `info`, and any `sidecars` written.
 * **Raises:**
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `start`/`end` is not a timestamp, `end` is not
         after `start`, or `on_subtitle_error` is unknown. Raised before
@@ -3227,6 +3248,8 @@ The destination defaults to `$YB_DOWNLOAD_DIR` when set, else `~/Downloads`.
 | [`OnConvertError`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.OnConvertError)           | What [`download_youtube_audio()`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.download_youtube_audio) does when a format conversion fails.                                                                                                                        |
 |---------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`OnSubtitleError`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.OnSubtitleError)          | What [`download_youtube_video()`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.download_youtube_video) does when only the subtitles fail: `"warn"` warns and downloads the video without them (`result.subtitles_error` says why), `"raise"` propagates the error. |
+| [`OnMediaRefused`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.OnMediaRefused)           | What a refused media download does (`download_youtube_video(on_media_refused=...)`).                                                                                                                                                       |
+| [`MEDIA_REFUSED_MARKERS`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.MEDIA_REFUSED_MARKERS)    | the video data answered 403, or no format could be had.                                                                                                                                                                                    |
 | [`SUBTITLE_FAILURE_MARKER`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.SUBTITLE_FAILURE_MARKER)  | How yt-dlp's error starts when a subtitle fetch (not the video) failed.                                                                                                                                                                    |
 | [`DOWNLOAD_DIR_ENV`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.DOWNLOAD_DIR_ENV)         | Env var that overrides the default download directory.                                                                                                                                                                                     |
 | [`COOKIES_FILE_ENV`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.COOKIES_FILE_ENV)         | Env var naming a Netscape-format cookies file to authenticate downloads with.                                                                                                                                                              |
@@ -3321,7 +3344,7 @@ human title plus the stable id, e.g. “My Talk (dQw4…).mp4”.
 
 Env var that overrides the default download directory.
 
-### *class* yb.download.youtube.DownloadResult(path, info, sidecars=dict(), subtitles_error=None)
+### *class* yb.download.youtube.DownloadResult(path, info, sidecars=dict(), subtitles_error=None, media_error=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -3329,10 +3352,11 @@ Outcome of a download.
 
 #### path
 
-The downloaded media file.
+The downloaded media file; `None` when the media was refused and only
+the subtitles were fetched (`on_media_refused="subtitles"`).
 
 * **Type:**
-  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 #### info
 
@@ -3359,6 +3383,13 @@ when the video was downloaded without them
 * **Type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+#### media_error
+
+Why there is no media (yt-dlp’s message), when `path` is `None`.
+
+* **Type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### *property* video_id *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
 The YouTube video id.
@@ -3374,11 +3405,27 @@ The YouTube video id.
 
 Cap on `limit` so a typo does not turn into a thousand-result query.
 
+### yb.download.youtube.MEDIA_REFUSED_MARKERS *= ('HTTP Error 403', 'Requested format is not available')*
+
+the
+video data answered 403, or no format could be had. (yt-dlp words these
+`unable to download video data: HTTP Error 403: Forbidden` and `Requested format is not
+available`; not pinned against a live 403, so a refusal worded otherwise still raises.)
+
+* **Type:**
+  Phrases in yt-dlp’s error when YouTube refuses the *media* after the metadata loaded
+
 ### yb.download.youtube.OnConvertError
 
 What [`download_youtube_audio()`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.download_youtube_audio) does when a format conversion fails.
 
 alias of [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[‘raise’, ‘warn’]
+
+### yb.download.youtube.OnMediaRefused
+
+What a refused media download does (`download_youtube_video(on_media_refused=...)`).
+
+alias of [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[‘raise’, ‘subtitles’]
 
 ### yb.download.youtube.OnSubtitleError
 
@@ -3666,7 +3713,7 @@ the same folder, named like the video so they sit beside it:
 * **Raises:**
   [**RateLimitedError**](_autosummary/yb.download.html.md#yb.download.RateLimitedError) – On HTTP 429 or a “confirm you’re not a bot” wall.
 
-### yb.download.youtube.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn')
+### yb.download.youtube.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn', on_media_refused='raise')
 
 Download a YouTube video to `download_dir` (default `~/Downloads`).
 
@@ -3733,11 +3780,20 @@ named `Title (video_id).mp4` in `~/Downloads`.
     `result.subtitles_error`; `"raise"` propagates the error (a
     [`RateLimitedError`](_autosummary/yb.download.html.md#yb.download.RateLimitedError) for a 429, saying only the
     subtitles were refused). See [`install_subtitle_fallback()`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.install_subtitle_fallback).
+  * **on_media_refused** ([`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'raise'`, `'subtitles'`]) – When the metadata loads but YouTube refuses the media (a 403
+    on the video data, or “Requested format is not available”, see
+    [`MEDIA_REFUSED_MARKERS`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.MEDIA_REFUSED_MARKERS)): `"raise"` (default) propagates the
+    error; `"subtitles"` fetches the subtitles for `subtitle_langs`
+    (as [`download_youtube_subtitles()`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.download_youtube_subtitles), auto-generated ones too) and
+    returns a result whose `path` is `None` and whose `media_error`
+    says why, so a caller that only needs the text still gets it. A block
+    (429 or a bot wall) is never a refusal: it raises
+    [`RateLimitedError`](_autosummary/yb.download.html.md#yb.download.RateLimitedError) either way.
 * **Return type:**
   [`DownloadResult`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.DownloadResult)
 * **Returns:**
-  A [`DownloadResult`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.DownloadResult) with the media path, trimmed `info`, and any
-  `sidecars` written.
+  A [`DownloadResult`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.DownloadResult) with the media path (`None` after a refusal with
+  `on_media_refused="subtitles"`), trimmed `info`, and any `sidecars` written.
 * **Raises:**
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `start`/`end` is not a timestamp, `end` is not
         after `start`, or `on_subtitle_error` is unknown. Raised before
@@ -4206,7 +4262,7 @@ Pass `audio_format` to get a specific format instead:
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `on_error` is not `"raise"` or `"warn"`.
   * [**AudioConversionError**](_autosummary/yb.audio_convert.html.md#yb.audio_convert.AudioConversionError) – If conversion fails and `on_error="raise"`.
 
-### yb.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn')
+### yb.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn', on_media_refused='raise')
 
 Download a YouTube video to `download_dir` (default `~/Downloads`).
 
@@ -4273,11 +4329,20 @@ named `Title (video_id).mp4` in `~/Downloads`.
     `result.subtitles_error`; `"raise"` propagates the error (a
     [`RateLimitedError`](_autosummary/yb.download.html.md#yb.download.RateLimitedError) for a 429, saying only the
     subtitles were refused). See `install_subtitle_fallback()`.
+  * **on_media_refused** ([`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'raise'`, `'subtitles'`]) – When the metadata loads but YouTube refuses the media (a 403
+    on the video data, or “Requested format is not available”, see
+    `MEDIA_REFUSED_MARKERS`): `"raise"` (default) propagates the
+    error; `"subtitles"` fetches the subtitles for `subtitle_langs`
+    (as `download_youtube_subtitles()`, auto-generated ones too) and
+    returns a result whose `path` is `None` and whose `media_error`
+    says why, so a caller that only needs the text still gets it. A block
+    (429 or a bot wall) is never a refusal: it raises
+    [`RateLimitedError`](_autosummary/yb.download.html.md#yb.download.RateLimitedError) either way.
 * **Return type:**
   [`DownloadResult`](_autosummary/yb.download.youtube.html.md#yb.download.youtube.DownloadResult)
 * **Returns:**
-  A `DownloadResult` with the media path, trimmed `info`, and any
-  `sidecars` written.
+  A `DownloadResult` with the media path (`None` after a refusal with
+  `on_media_refused="subtitles"`), trimmed `info`, and any `sidecars` written.
 * **Raises:**
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `start`/`end` is not a timestamp, `end` is not
         after `start`, or `on_subtitle_error` is unknown. Raised before
@@ -6983,16 +7048,18 @@ Fetch a video’s live metadata & engagement numbers.
 
 # About this build
 
-This documentation was built on **2026-12-06 08:01 UTC** from commit <a href="https://github.com/reeleehq/yb/commit/37f9c6c7a9b47d8fdbeb6837554424fc125508ae"><code>37f9c6c</code></a> on branch <code>main</code>, for **yb 0.1.50** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 08:05 UTC** from commit <a href="https://github.com/reeleehq/yb/commit/dc89b4e878f4e4524022e84584da724b2b1a94e7"><code>dc89b4e</code></a> on branch <code>main</code>, for **yb 0.1.51** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.51) is behind the latest release on PyPI (0.1.52): `pip install yb` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                    |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/yb/commit/37f9c6c7a9b47d8fdbeb6837554424fc125508ae"><code>37f9c6c7a9b47d8fdbeb6837554424fc125508ae</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/yb/commit/dc89b4e878f4e4524022e84584da724b2b1a94e7"><code>dc89b4e878f4e4524022e84584da724b2b1a94e7</code></a> |
 | Branch              | <code>main</code>                                                                                                                                  |
 | Tags at this commit | none                                                                                                                                               |
 | Working tree        | clean                                                                                                                                              |
@@ -7003,9 +7070,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/yb</code>                                                                   |
-| Run          | <a href="https://github.com/reeleehq/yb/actions/runs/47625567710">47625567710</a>          |
+| Run          | <a href="https://github.com/reeleehq/yb/actions/runs/47625877276">47625877276</a>          |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>37f9c6c7a9b47d8fdbeb6837554424fc125508ae</code> (in the history of the built commit) |
+| Event commit | <code>dc89b4e878f4e4524022e84584da724b2b1a94e7</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -7030,13 +7097,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/yb/0.1.50/">0.1.50</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/yb/0.1.52/">0.1.52</a>, newer than the documented version (0.1.51).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/yb && cd yb
-git checkout 37f9c6c7a9b47d8fdbeb6837554424fc125508ae
+git checkout dc89b4e878f4e4524022e84584da724b2b1a94e7
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

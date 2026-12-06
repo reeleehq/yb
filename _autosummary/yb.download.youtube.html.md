@@ -14,6 +14,8 @@ The destination defaults to `$YB_DOWNLOAD_DIR` when set, else `~/Downloads`.
 | [`OnConvertError`](#yb.download.youtube.OnConvertError)           | What [`download_youtube_audio()`](#yb.download.youtube.download_youtube_audio) does when a format conversion fails.                                                                                                                        |
 |---------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`OnSubtitleError`](#yb.download.youtube.OnSubtitleError)          | What [`download_youtube_video()`](#yb.download.youtube.download_youtube_video) does when only the subtitles fail: `"warn"` warns and downloads the video without them (`result.subtitles_error` says why), `"raise"` propagates the error. |
+| [`OnMediaRefused`](#yb.download.youtube.OnMediaRefused)           | What a refused media download does (`download_youtube_video(on_media_refused=...)`).                                                                                                                                                       |
+| [`MEDIA_REFUSED_MARKERS`](#yb.download.youtube.MEDIA_REFUSED_MARKERS)    | the video data answered 403, or no format could be had.                                                                                                                                                                                    |
 | [`SUBTITLE_FAILURE_MARKER`](#yb.download.youtube.SUBTITLE_FAILURE_MARKER)  | How yt-dlp's error starts when a subtitle fetch (not the video) failed.                                                                                                                                                                    |
 | [`DOWNLOAD_DIR_ENV`](#yb.download.youtube.DOWNLOAD_DIR_ENV)         | Env var that overrides the default download directory.                                                                                                                                                                                     |
 | [`COOKIES_FILE_ENV`](#yb.download.youtube.COOKIES_FILE_ENV)         | Env var naming a Netscape-format cookies file to authenticate downloads with.                                                                                                                                                              |
@@ -108,7 +110,7 @@ human title plus the stable id, e.g. “My Talk (dQw4…).mp4”.
 
 Env var that overrides the default download directory.
 
-### *class* yb.download.youtube.DownloadResult(path, info, sidecars=dict(), subtitles_error=None)
+### *class* yb.download.youtube.DownloadResult(path, info, sidecars=dict(), subtitles_error=None, media_error=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -116,10 +118,11 @@ Outcome of a download.
 
 #### path
 
-The downloaded media file.
+The downloaded media file; `None` when the media was refused and only
+the subtitles were fetched (`on_media_refused="subtitles"`).
 
 * **Type:**
-  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 #### info
 
@@ -146,6 +149,13 @@ when the video was downloaded without them
 * **Type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+#### media_error
+
+Why there is no media (yt-dlp’s message), when `path` is `None`.
+
+* **Type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### *property* video_id *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
 The YouTube video id.
@@ -161,11 +171,27 @@ The YouTube video id.
 
 Cap on `limit` so a typo does not turn into a thousand-result query.
 
+### yb.download.youtube.MEDIA_REFUSED_MARKERS *= ('HTTP Error 403', 'Requested format is not available')*
+
+the
+video data answered 403, or no format could be had. (yt-dlp words these
+`unable to download video data: HTTP Error 403: Forbidden` and `Requested format is not
+available`; not pinned against a live 403, so a refusal worded otherwise still raises.)
+
+* **Type:**
+  Phrases in yt-dlp’s error when YouTube refuses the *media* after the metadata loaded
+
 ### yb.download.youtube.OnConvertError
 
 What [`download_youtube_audio()`](#yb.download.youtube.download_youtube_audio) does when a format conversion fails.
 
 alias of [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[‘raise’, ‘warn’]
+
+### yb.download.youtube.OnMediaRefused
+
+What a refused media download does (`download_youtube_video(on_media_refused=...)`).
+
+alias of [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[‘raise’, ‘subtitles’]
 
 ### yb.download.youtube.OnSubtitleError
 
@@ -453,7 +479,7 @@ the same folder, named like the video so they sit beside it:
 * **Raises:**
   [**RateLimitedError**](yb.download.html.md#yb.download.RateLimitedError) – On HTTP 429 or a “confirm you’re not a bot” wall.
 
-### yb.download.youtube.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn')
+### yb.download.youtube.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn', on_media_refused='raise')
 
 Download a YouTube video to `download_dir` (default `~/Downloads`).
 
@@ -520,11 +546,20 @@ named `Title (video_id).mp4` in `~/Downloads`.
     `result.subtitles_error`; `"raise"` propagates the error (a
     [`RateLimitedError`](yb.download.html.md#yb.download.RateLimitedError) for a 429, saying only the
     subtitles were refused). See [`install_subtitle_fallback()`](#yb.download.youtube.install_subtitle_fallback).
+  * **on_media_refused** ([`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'raise'`, `'subtitles'`]) – When the metadata loads but YouTube refuses the media (a 403
+    on the video data, or “Requested format is not available”, see
+    [`MEDIA_REFUSED_MARKERS`](#yb.download.youtube.MEDIA_REFUSED_MARKERS)): `"raise"` (default) propagates the
+    error; `"subtitles"` fetches the subtitles for `subtitle_langs`
+    (as [`download_youtube_subtitles()`](#yb.download.youtube.download_youtube_subtitles), auto-generated ones too) and
+    returns a result whose `path` is `None` and whose `media_error`
+    says why, so a caller that only needs the text still gets it. A block
+    (429 or a bot wall) is never a refusal: it raises
+    [`RateLimitedError`](yb.download.html.md#yb.download.RateLimitedError) either way.
 * **Return type:**
   [`DownloadResult`](#yb.download.youtube.DownloadResult)
 * **Returns:**
-  A [`DownloadResult`](#yb.download.youtube.DownloadResult) with the media path, trimmed `info`, and any
-  `sidecars` written.
+  A [`DownloadResult`](#yb.download.youtube.DownloadResult) with the media path (`None` after a refusal with
+  `on_media_refused="subtitles"`), trimmed `info`, and any `sidecars` written.
 * **Raises:**
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `start`/`end` is not a timestamp, `end` is not
         after `start`, or `on_subtitle_error` is unknown. Raised before

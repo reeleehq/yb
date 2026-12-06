@@ -10,6 +10,8 @@ yb.download.youtube
    
       OnConvertError
       OnSubtitleError
+      OnMediaRefused
+      MEDIA_REFUSED_MARKERS
       SUBTITLE_FAILURE_MARKER
       DOWNLOAD_DIR_ENV
       COOKIES_FILE_ENV

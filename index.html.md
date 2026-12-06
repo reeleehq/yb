@@ -75,8 +75,10 @@ search_youtube(
 search_youtube(
     "house dance footwork", limit=20, creative_commons=True, min_s=45, max_s=900
 )  # YouTube's Creative Commons filter + a duration window (reads past 20 rows to fill it)
-with_licenses(hits)  # the filter is the uploader's word: keep the hits whose full info declares a CC licence
-                     # (one info request per hit, so call it on the hits you kept after screening)
+with_licenses(
+    hits
+)  # the filter is the uploader's word: keep the hits whose full info declares a CC licence
+# (one info request per hit, so call it on the hits you kept after screening)
 search_youtube(
     "lofi", limit=10, sp="EgIIAg==", keep=lambda h: (h.view_count or 0) > 1000
 )  # any YouTube filter (sp, from its filter menu's links) + your own predicate
@@ -101,6 +103,8 @@ download_youtube_audio(url, audio_format="mp3", bitrate="320k")
 **Links from untrusted users.** `download_audio_bounded` is the one to call from a service: `validate_target` (your SSRF policy; the default only requires http(s)) is applied to every URL yt-dlp requests, including the media a page points at and where a redirect chain ends (the hops in between are requested blind, their content never returned); the byte cap and the `timeout_s` wall-clock budget hold even when the size is unknown; formats needing an external downloader are never selected; no cookies are sent unless you pass `cookies_file=`. It raises `ValueError` subclasses for every refusal (`AudioTargetError`, `AudioLimitError`, `AudioSourceError`), `RateLimitedError` when the source pushes back, and `ImportError` (with the install command) when yt-dlp is missing.
 
 **Subtitles are best-effort** (`download_youtube_video`, `download_youtube_audio`, `download_youtube_playlist`). YouTube rate-limits its captions endpoint before the video one, so when only the subtitle fetch fails the video is downloaded without them: `result.subtitles_error` says why, a warning is issued, and `download_youtube_subtitles` fetches them later. The retry is in place (same item, same name, nothing extracted twice), in a playlist too. Pass `on_subtitle_error="raise"` when the subtitles are not optional (a playlist then raises `PlaylistSubtitleError`, carrying the items that did download).
+
+**When the media is refused but the metadata loads** (a 403 on the video data, or “Requested format is not available”), `download_youtube_video` raises by default. Pass `on_media_refused="subtitles"` to get the subtitles instead: the result has `path=None`, `media_error` saying why, and the files in `sidecars["subtitles"]`. A 429 or bot wall always raises `RateLimitedError`.
 
 The destination defaults to `$YB_DOWNLOAD_DIR` (else `~/Downloads`). Every knob
 — format, filename template, which sidecar metadata to also save — is

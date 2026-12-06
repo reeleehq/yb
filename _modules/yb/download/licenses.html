@@ -370,7 +370,9 @@
     <span class="k">if</span> <span class="n">on_error</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"skip"</span><span class="p">,</span> <span class="s2">"raise"</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"on_error must be 'skip' or 'raise', not </span><span class="si">{</span><span class="n">on_error</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">fetch</span> <span class="o">=</span> <span class="n">info_for</span> <span class="ow">or</span> <span class="p">(</span>
-        <span class="k">lambda</span> <span class="n">url</span><span class="p">:</span> <span class="n">youtube_video_info</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">extra_opts</span><span class="o">=</span><span class="n">extra_opts</span><span class="p">,</span> <span class="n">cookies_file</span><span class="o">=</span><span class="n">cookies_file</span><span class="p">)</span>
+        <span class="k">lambda</span> <span class="n">url</span><span class="p">:</span> <span class="n">youtube_video_info</span><span class="p">(</span>
+            <span class="n">url</span><span class="p">,</span> <span class="n">extra_opts</span><span class="o">=</span><span class="n">extra_opts</span><span class="p">,</span> <span class="n">cookies_file</span><span class="o">=</span><span class="n">cookies_file</span>
+        <span class="p">)</span>
     <span class="p">)</span>
     <span class="n">kept</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">LicensedHit</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">hit</span> <span class="ow">in</span> <span class="n">hits</span><span class="p">:</span>
@@ -379,10 +381,18 @@
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - any fetch failure is "could not verify"</span>
             <span class="k">if</span> <span class="n">on_error</span> <span class="o">==</span> <span class="s2">"raise"</span><span class="p">:</span>
                 <span class="k">raise</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"with_licenses: dropped </span><span class="si">%s</span><span class="s2">, its info could not be fetched: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">hit</span><span class="o">.</span><span class="n">url</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"with_licenses: dropped </span><span class="si">%s</span><span class="s2">, its info could not be fetched: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+                <span class="n">hit</span><span class="o">.</span><span class="n">url</span><span class="p">,</span>
+                <span class="n">exc</span><span class="p">,</span>
+            <span class="p">)</span>
             <span class="k">continue</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">license_</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">license_</span> <span class="ow">and</span> <span class="n">keep</span><span class="p">(</span><span class="n">license_</span><span class="p">):</span>
-            <span class="n">fields</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">hit</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">SearchHit</span><span class="o">.</span><span class="n">__dataclass_fields__</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">hit</span><span class="p">,</span> <span class="n">k</span><span class="p">)}</span>
+            <span class="n">fields</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="n">k</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">hit</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">SearchHit</span><span class="o">.</span><span class="n">__dataclass_fields__</span>
+                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">hit</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
+            <span class="p">}</span>
             <span class="n">kept</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">LicensedHit</span><span class="p">(</span><span class="o">**</span><span class="n">fields</span><span class="p">,</span> <span class="n">license</span><span class="o">=</span><span class="n">license_</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">kept</span></div>
 
@@ -414,7 +424,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=c61c636a"></script>
+</div><script src="../../../_static/documentation_options.js?v=6f5c170c"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
