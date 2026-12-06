@@ -593,9 +593,16 @@ def _media_refusal(exc: BaseException) -> str | None:
 
 
 def _subtitles_only_result(
-    url: str, media_error: str, *, download_dir: Path, subtitle_langs: tuple[str, ...],
-    filename_template: str, quiet: bool, extra_opts: dict | None,
-    cookies_file: CookiesFile, pace: Pace | str | None,
+    url: str,
+    media_error: str,
+    *,
+    download_dir: Path,
+    subtitle_langs: tuple[str, ...],
+    filename_template: str,
+    quiet: bool,
+    extra_opts: dict | None,
+    cookies_file: CookiesFile,
+    pace: Pace | str | None,
 ) -> DownloadResult:
     """The result of a refused media download: the subtitles, no ``path``, and why."""
     files = download_youtube_subtitles(
@@ -610,7 +617,9 @@ def _subtitles_only_result(
     )
     info = youtube_video_info(url, extra_opts=extra_opts, cookies_file=cookies_file)
     return DownloadResult(
-        path=None, info=info, sidecars={"subtitles": files} if files else {},
+        path=None,
+        info=info,
+        sidecars={"subtitles": files} if files else {},
         media_error=media_error,
     )
 
