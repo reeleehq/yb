@@ -32,6 +32,12 @@ To go from a name to a download, search first (:func:`search_youtube`):
     >>> hits = search_youtube("hanuman chalisa", limit=3)  # doctest: +SKIP
     >>> download_youtube_audio(hits[0].url)  # doctest: +SKIP
 
+YouTube's Creative Commons filter is the uploader's declaration; to check it, pass the hits
+you kept to :func:`with_licenses` (one info request per hit), which keeps those whose full
+info declares a matching ``license``:
+
+    >>> reusable = with_licenses(search_youtube("footwork", creative_commons=True))  # doctest: +SKIP
+
 A service turning user-supplied links into audio uses
 :func:`download_audio_bounded`: duration and size caps, mp3 output, and a
 copyright notice, with the caps immune to caller ``extra_opts``.
@@ -61,6 +67,7 @@ from yb.download.youtube import (
     DEFAULT_OUTTMPL,
     DEFAULT_AUDIO_FMT,
 )
+from yb.download.licenses import with_licenses, LicensedHit, CREATIVE_COMMONS
 from yb.download.pacing import Pace, PACE_PRESETS, RateLimitedError
 from yb.download.bounded import (
     download_audio_bounded,
@@ -100,6 +107,8 @@ __all__ = [
     "download_youtube_playlist",
     "youtube_playlist_info",
     "search_youtube",
+    "with_licenses",
+    "LicensedHit",
     "download_audio_bounded",
     "AudioDownload",
     "AudioLimitError",

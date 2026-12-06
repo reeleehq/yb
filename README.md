@@ -63,6 +63,7 @@ from yb.download import (
     download_youtube_audio,
     youtube_video_info,
     search_youtube,
+    with_licenses,
 )
 
 youtube_video_info(url)  # metadata only, no download
@@ -72,6 +73,8 @@ search_youtube(
 search_youtube(
     "house dance footwork", limit=20, creative_commons=True, min_s=45, max_s=900
 )  # YouTube's Creative Commons filter + a duration window (reads past 20 rows to fill it)
+with_licenses(hits)  # the filter is the uploader's word: keep the hits whose full info declares a CC licence
+                     # (one info request per hit, so call it on the hits you kept after screening)
 search_youtube(
     "lofi", limit=10, sp="EgIIAg==", keep=lambda h: (h.view_count or 0) > 1000
 )  # any YouTube filter (sp, from its filter menu's links) + your own predicate
