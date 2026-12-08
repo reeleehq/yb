@@ -112,9 +112,7 @@ def _set_status(args: argparse.Namespace) -> int:
         )
         return 2
     try:
-        service = get_service(
-            profile=resolve_profile(args.profile), interactive=False
-        )
+        service = get_service(profile=resolve_profile(args.profile), interactive=False)
     except (ConsentRequired, KeyError, ValueError, TypeError) as error:
         print(error, file=sys.stderr)
         return 1
