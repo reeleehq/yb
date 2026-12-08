@@ -389,3 +389,43 @@ def test_any_other_insert_failure_is_not_retried_as_an_append(error):
 
     assert [v for v in svc.items["PL1"] if v] == ["a", "old", "b"]
     assert svc.inserts == 1
+
+
+class _FakeStatusService(FakeService):
+    def __init__(self):
+        super().__init__()
+        self.status = {"a": {"privacyStatus": "public", "embeddable": True}}
+
+
+def _run_cli(monkeypatch, svc, *argv):
+    import yb.youtube
+    from yb.__main__ import main
+
+    monkeypatch.setattr(yb.youtube, "get_service", lambda **kwargs: svc)
+    return main(["set-status", *argv])
+
+
+def test_set_status_command_changes_only_what_was_asked(monkeypatch, capsys):
+    svc = _FakeStatusService()
+    code = _run_cli(monkeypatch, svc, "a", "--privacy", "private")
+    assert code == 0 and svc.status["a"] == {
+        "privacyStatus": "private",
+        "embeddable": True,
+    }
+    assert capsys.readouterr().out == "a: privacy=private synthetic_media=unset\n"
+    assert _run_cli(monkeypatch, svc, "a", "--no-synthetic-media") == 0
+    assert svc.status["a"]["containsSyntheticMedia"] is False
+    assert svc.status["a"]["privacyStatus"] == "private"
+
+
+def test_set_status_command_reports_a_bad_id_and_does_the_rest(monkeypatch, capsys):
+    svc = _FakeStatusService()
+    code = _run_cli(monkeypatch, svc, "nope", "a", "--privacy", "unlisted")
+    assert code == 1 and svc.status["a"]["privacyStatus"] == "unlisted"
+    assert "nope: not changed" in capsys.readouterr().err
+
+
+def test_set_status_command_with_nothing_to_change_calls_nothing(monkeypatch):
+    svc = _FakeStatusService()
+    assert _run_cli(monkeypatch, svc, "a") == 2
+    assert svc.updates == []

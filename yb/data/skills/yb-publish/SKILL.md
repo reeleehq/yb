@@ -137,7 +137,8 @@ language, else inserts one. (YouTube's own auto `asr` tracks are left alone.)
 
 **Change privacy, or replace a published video.** YouTube cannot replace a
 video's file, so a re-cut is a new upload. `update_video_status(id,
-privacy_status="public")` changes privacy and keeps the other status fields.
+privacy_status="public")` (shell: `yb set-status ID --privacy public`, or
+`--[no-]synthetic-media`) changes it and keeps the other status fields.
 `supersede(old_id, new_id, new_privacy="public")` refuses unless the new upload
 has finished processing. It then puts the new upload at the old one's position
 in every playlist of yours that held the old one (or appends it, if a playlist
