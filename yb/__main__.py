@@ -14,6 +14,12 @@ publishing; never uploads)::
 
     yb whoami --profile reelee
 
+``set-status``: change the privacy or the altered-or-synthetic flag of videos
+already published (the other status fields are kept; never prompts)::
+
+    yb set-status VIDEO_ID --privacy private
+    yb set-status ID1 ID2 --no-synthetic-media --profile reelee
+
 ``check``: are YouTube downloads ready (JS runtime, solver scripts)? Prints what
 is missing and how to install it; exit status 1 if anything is. ``--online``
 also checks the cookies file holds a logged-in session and reads one public
@@ -95,6 +101,45 @@ def _whoami(args: argparse.Namespace) -> int:
     return 0
 
 
+def _set_status(args: argparse.Namespace) -> int:
+    from yb.config import resolve_profile
+    from yb.youtube import ConsentRequired, get_service, update_video_status
+
+    if args.privacy is None and args.synthetic_media is None:
+        print(
+            "Nothing to change: give --privacy or --[no-]synthetic-media.",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        service = get_service(
+            profile=resolve_profile(args.profile), interactive=False
+        )
+    except (ConsentRequired, KeyError, ValueError, TypeError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    failed = 0
+    for video_id in args.video_ids:
+        try:
+            updated = update_video_status(
+                video_id,
+                privacy_status=args.privacy,
+                contains_synthetic_media=args.synthetic_media,
+                keep_schedule=args.keep_schedule,
+                service=service,
+            )
+        except Exception as error:  # one bad id must not hide what happened to the rest
+            print(f"{video_id}: not changed: {error}", file=sys.stderr)
+            failed += 1
+            continue
+        status = updated.get("status", {})
+        flag = status.get("containsSyntheticMedia", "unset")
+        print(
+            f"{video_id}: privacy={status.get('privacyStatus')} synthetic_media={flag}"
+        )
+    return 1 if failed else 0
+
+
 def _check(args: argparse.Namespace) -> int:
     from yb.download import requirements as req
 
@@ -136,6 +181,8 @@ def _check(args: argparse.Namespace) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point; returns the process exit status."""
+    from yb.config import PRIVACY_STATUSES
+
     parser = argparse.ArgumentParser(prog="yb", description=__doc__.split("\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
     auth = commands.add_parser(
@@ -167,6 +214,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--profile", help="named account (default: $YB_PROFILE, else the default)"
     )
     whoami.set_defaults(run=_whoami)
+    set_status = commands.add_parser(
+        "set-status", help="change a published video's privacy or synthetic flag"
+    )
+    set_status.add_argument("video_ids", nargs="+", metavar="VIDEO_ID")
+    set_status.add_argument("--privacy", choices=PRIVACY_STATUSES)
+    set_status.add_argument(
+        "--synthetic-media",
+        action=argparse.BooleanOptionalAction,
+        help="YouTube's altered-or-synthetic content declaration",
+    )
+    set_status.add_argument(
+        "--keep-schedule",
+        action="store_true",
+        help="keep a scheduled publish time (only with --privacy private)",
+    )
+    set_status.add_argument(
+        "--profile", help="named account (default: $YB_PROFILE, else the default)"
+    )
+    set_status.set_defaults(run=_set_status)
     check = commands.add_parser(
         "check", help="are YouTube downloads ready? (JS runtime, solver scripts)"
     )
