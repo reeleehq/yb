@@ -233,6 +233,10 @@ set_thumbnail("VIDEO_ID", "thumb.jpg")
 
 Privacy, and replacing a published video with a re-cut (YouTube cannot swap the file):
 
+```bash
+yb set-status VIDEO_ID --privacy private      # or --synthetic-media / --no-synthetic-media
+```
+
 ```python
 from yb.youtube import update_video_status, supersede
 

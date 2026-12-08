@@ -892,9 +892,16 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_subtitles_only_result</span><span class="p">(</span>
-    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">media_error</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">download_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">subtitle_langs</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
-    <span class="n">filename_template</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">quiet</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">extra_opts</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">cookies_file</span><span class="p">:</span> <span class="n">CookiesFile</span><span class="p">,</span> <span class="n">pace</span><span class="p">:</span> <span class="n">Pace</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">media_error</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">download_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">subtitle_langs</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">filename_template</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">quiet</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="n">extra_opts</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">cookies_file</span><span class="p">:</span> <span class="n">CookiesFile</span><span class="p">,</span>
+    <span class="n">pace</span><span class="p">:</span> <span class="n">Pace</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DownloadResult</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The result of a refused media download: the subtitles, no ``path``, and why."""</span>
     <span class="n">files</span> <span class="o">=</span> <span class="n">download_youtube_subtitles</span><span class="p">(</span>
@@ -909,7 +916,9 @@
     <span class="p">)</span>
     <span class="n">info</span> <span class="o">=</span> <span class="n">youtube_video_info</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">extra_opts</span><span class="o">=</span><span class="n">extra_opts</span><span class="p">,</span> <span class="n">cookies_file</span><span class="o">=</span><span class="n">cookies_file</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">DownloadResult</span><span class="p">(</span>
-        <span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">info</span><span class="o">=</span><span class="n">info</span><span class="p">,</span> <span class="n">sidecars</span><span class="o">=</span><span class="p">{</span><span class="s2">"subtitles"</span><span class="p">:</span> <span class="n">files</span><span class="p">}</span> <span class="k">if</span> <span class="n">files</span> <span class="k">else</span> <span class="p">{},</span>
+        <span class="n">path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">info</span><span class="o">=</span><span class="n">info</span><span class="p">,</span>
+        <span class="n">sidecars</span><span class="o">=</span><span class="p">{</span><span class="s2">"subtitles"</span><span class="p">:</span> <span class="n">files</span><span class="p">}</span> <span class="k">if</span> <span class="n">files</span> <span class="k">else</span> <span class="p">{},</span>
         <span class="n">media_error</span><span class="o">=</span><span class="n">media_error</span><span class="p">,</span>
     <span class="p">)</span>
 
@@ -1976,7 +1985,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=6f5c170c"></script>
+</div><script src="../../../_static/documentation_options.js?v=4fed8de7"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
