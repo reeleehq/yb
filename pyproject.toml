@@ -18,9 +18,9 @@ dependencies = ["mixing[media]>=0.0.56"]
 text = "mit"
 
 [project.urls]
-Homepage = "https://github.com/thorwhalen/yb"
-Repository = "https://github.com/thorwhalen/yb"
-Documentation = "https://thorwhalen.github.io/yb"
+Homepage = "https://github.com/reeleehq/yb"
+Repository = "https://github.com/reeleehq/yb"
+Documentation = "https://reeleehq.github.io/yb"
 
 [project.scripts]
 yb = "yb.__main__:main"

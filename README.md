@@ -28,7 +28,7 @@ is turned into a platform-neutral [`PublicationContent`](yb/content.py) — titl
 description, keywords, chapters, captions, thumbnail — and thin *adapters* map
 that onto each destination's API. The media work itself (transcription, chapter
 detection, thumbnails, dubbing/translation) lives in the
-[`mixing`](https://github.com/thorwhalen/mixing) package; `yb` is the
+[`mixing`](https://github.com/reeleehq/mixing) package; `yb` is the
 publication layer on top.
 
 ## Install
@@ -284,7 +284,7 @@ overrides `group`. Named groups (`FIELD_GROUPS`): `engagement`, `overview`,
 ### Publish a song as a music video
 
 You have a song and its cover; YouTube wants a video. `yb.music` renders one
-(through [`muvid.visualize`](https://github.com/thorwhalen/muvid)) and publishes
+(through [`muvid.visualize`](https://github.com/reeleehq/muvid)) and publishes
 it through the same machinery as everything else. Needs `pip install 'yb[music]'`
 (pulls `muvid`, which needs `ffmpeg`); uploading also needs `yb[youtube]`.
 
@@ -395,6 +395,6 @@ terminal on the machine (a phone-driven session), consent by paste-back:
 | `yb.audio_convert` | audio format conversion via ffmpeg | core (needs `ffmpeg`) |
 
 The audio→video rendering itself lives in
-[`muvid.visualize`](https://github.com/thorwhalen/muvid) (canvas, visual
+[`muvid.visualize`](https://github.com/reeleehq/muvid) (canvas, visual
 strategies, loudness, verification); `yb.music` is the publish-facing facade over
 it, and the `music` extra pulls `muvid`.
