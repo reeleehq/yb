@@ -296,42 +296,42 @@ machine-readable copies of this documentation.</p>
 <section id="music2video">
 <h3><code class="docutils literal notranslate"><span class="pre">music2video</span></code><a class="headerlink" href="#music2video" title="Link to this heading">¶</a></h3>
 <p>Turn songs (.wav/.mp3) into publishable YouTube music videos with the <code class="docutils literal notranslate"><span class="pre">yb</span></code> package: render a still-cover, Ken Burns, or audio-reactive video, derive the thumbnail, loudness-normalize a whole album, verify the result against what YouTube actually accepts, and publish. Use when the user wants to publish a song or album to YouTube, make a music video or visualizer from an audio file, add cover art to a track for upload, or check a rendered music video before shipping it.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>thorwhalen/yb<span class="w"> </span>music2video<span class="w"> </span>--agent<span class="w"> </span>claude-code
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>reeleehq/yb<span class="w"> </span>music2video<span class="w"> </span>--agent<span class="w"> </span>claude-code
 </pre></div>
 </div>
-<p>Source: <a class="reference external" href="https://github.com/thorwhalen/yb/tree/HEAD/yb/data/skills/music2video"><code class="docutils literal notranslate"><span class="pre">yb/data/skills/music2video</span></code></a> (bundled with the pip package).</p>
+<p>Source: <a class="reference external" href="https://github.com/reeleehq/yb/tree/HEAD/yb/data/skills/music2video"><code class="docutils literal notranslate"><span class="pre">yb/data/skills/music2video</span></code></a> (bundled with the pip package).</p>
 </section>
 <section id="yb-download">
 <h3><code class="docutils literal notranslate"><span class="pre">yb-download</span></code><a class="headerlink" href="#yb-download" title="Link to this heading">¶</a></h3>
 <p>Download a YouTube video, or just its audio, with the <code class="docutils literal notranslate"><span class="pre">yb</span></code> package — including metadata-only lookups, playlists, sidecars (subtitles/thumbnail/description), and converting the downloaded audio to a specific format (mp3, wav, …). Use when the user wants to get/fetch/grab/rip a video or its audio from a YouTube link, extract audio from a video URL, pull a video’s metadata without downloading, or convert an audio file’s format.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>thorwhalen/yb<span class="w"> </span>yb-download<span class="w"> </span>--agent<span class="w"> </span>claude-code
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>reeleehq/yb<span class="w"> </span>yb-download<span class="w"> </span>--agent<span class="w"> </span>claude-code
 </pre></div>
 </div>
-<p>Source: <a class="reference external" href="https://github.com/thorwhalen/yb/tree/HEAD/yb/data/skills/yb-download"><code class="docutils literal notranslate"><span class="pre">yb/data/skills/yb-download</span></code></a> (bundled with the pip package).</p>
+<p>Source: <a class="reference external" href="https://github.com/reeleehq/yb/tree/HEAD/yb/data/skills/yb-download"><code class="docutils literal notranslate"><span class="pre">yb/data/skills/yb-download</span></code></a> (bundled with the pip package).</p>
 </section>
 <section id="yb-podcast">
 <h3><code class="docutils literal notranslate"><span class="pre">yb-podcast</span></code><a class="headerlink" href="#yb-podcast" title="Link to this heading">¶</a></h3>
 <p>Prepare a podcast episode with the <code class="docutils literal notranslate"><span class="pre">yb</span></code> package: show notes, chapter markers (ID3 chapters embedded in the MP3 + a Podlove PSC sidecar), an optional cover-over-audio video (static or Ken Burns), and an RSS episode item. Use when the user wants to turn audio (or a video’s audio) into a publishable podcast episode, generate show notes / podcast chapters, embed chapters in an MP3, make a cover video for an audio episode, or build a podcast RSS feed.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>thorwhalen/yb<span class="w"> </span>yb-podcast<span class="w"> </span>--agent<span class="w"> </span>claude-code
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>reeleehq/yb<span class="w"> </span>yb-podcast<span class="w"> </span>--agent<span class="w"> </span>claude-code
 </pre></div>
 </div>
-<p>Source: <a class="reference external" href="https://github.com/thorwhalen/yb/tree/HEAD/yb/data/skills/yb-podcast"><code class="docutils literal notranslate"><span class="pre">yb/data/skills/yb-podcast</span></code></a> (bundled with the pip package).</p>
+<p>Source: <a class="reference external" href="https://github.com/reeleehq/yb/tree/HEAD/yb/data/skills/yb-podcast"><code class="docutils literal notranslate"><span class="pre">yb/data/skills/yb-podcast</span></code></a> (bundled with the pip package).</p>
 </section>
 <section id="yb-publish">
 <h3><code class="docutils literal notranslate"><span class="pre">yb-publish</span></code><a class="headerlink" href="#yb-publish" title="Link to this heading">¶</a></h3>
 <p>Prepare and publish a video to YouTube with the <code class="docutils literal notranslate"><span class="pre">yb</span></code> package: transcribe, derive title/description/keywords, detect chapters, render a thumbnail, upload (with captions), and edit already-published videos (metadata, subtitles, chapters, thumbnail). Use when the user wants to publish/upload a video to YouTube, prepare YouTube metadata/chapters/subtitles, replace or add subtitles on an existing video, or update a published video’s title/ description/tags/thumbnail. For first-time OAuth setup, use yb-setup first.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>thorwhalen/yb<span class="w"> </span>yb-publish<span class="w"> </span>--agent<span class="w"> </span>claude-code
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>reeleehq/yb<span class="w"> </span>yb-publish<span class="w"> </span>--agent<span class="w"> </span>claude-code
 </pre></div>
 </div>
-<p>Source: <a class="reference external" href="https://github.com/thorwhalen/yb/tree/HEAD/yb/data/skills/yb-publish"><code class="docutils literal notranslate"><span class="pre">yb/data/skills/yb-publish</span></code></a> (bundled with the pip package).</p>
+<p>Source: <a class="reference external" href="https://github.com/reeleehq/yb/tree/HEAD/yb/data/skills/yb-publish"><code class="docutils literal notranslate"><span class="pre">yb/data/skills/yb-publish</span></code></a> (bundled with the pip package).</p>
 </section>
 <section id="yb-setup">
 <h3><code class="docutils literal notranslate"><span class="pre">yb-setup</span></code><a class="headerlink" href="#yb-setup" title="Link to this heading">¶</a></h3>
 <p>Set up YouTube publishing for the <code class="docutils literal notranslate"><span class="pre">yb</span></code> package: install the right extras, create a Google OAuth client (gcloud optional — the console path works), wire up the credentials, run the one-time consent, and test the connection. Use when the user wants to publish/upload to YouTube for the first time, hits an OAuth or “client secrets” error, sees “accessNotConfigured”, needs to make or replace a YouTube OAuth client, or asks how to authenticate yb with YouTube.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>thorwhalen/yb<span class="w"> </span>yb-setup<span class="w"> </span>--agent<span class="w"> </span>claude-code
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>reeleehq/yb<span class="w"> </span>yb-setup<span class="w"> </span>--agent<span class="w"> </span>claude-code
 </pre></div>
 </div>
-<p>Source: <a class="reference external" href="https://github.com/thorwhalen/yb/tree/HEAD/yb/data/skills/yb-setup"><code class="docutils literal notranslate"><span class="pre">yb/data/skills/yb-setup</span></code></a> (bundled with the pip package).</p>
+<p>Source: <a class="reference external" href="https://github.com/reeleehq/yb/tree/HEAD/yb/data/skills/yb-setup"><code class="docutils literal notranslate"><span class="pre">yb/data/skills/yb-setup</span></code></a> (bundled with the pip package).</p>
 <p>The bundled skills are also on disk after <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">yb</span></code>, under the package’s <code class="docutils literal notranslate"><span class="pre">data/skills/</span></code> directory; link them into an agent without network access with <code class="docutils literal notranslate"><span class="pre">skill</span> <span class="pre">link-skills</span> <span class="pre">&lt;that</span> <span class="pre">directory&gt;</span></code>.</p>
 </section>
 </section>
@@ -339,10 +339,10 @@ machine-readable copies of this documentation.</p>
 <h2>Machine-readable documentation<a class="headerlink" href="#machine-readable-documentation" title="Link to this heading">¶</a></h2>
 <p>This site publishes the same documentation in forms that fit an agent’s context window:</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://thorwhalen.github.io/yb/llms.txt"><code class="docutils literal notranslate"><span class="pre">llms.txt</span></code></a>: an index of every page with a one-line description (<a class="reference external" href="https://llmstxt.org">llms.txt</a> format)</p></li>
-<li><p><a class="reference external" href="https://thorwhalen.github.io/yb/yb.md"><code class="docutils literal notranslate"><span class="pre">yb.md</span></code></a>: the whole documentation as one Markdown file</p></li>
+<li><p><a class="reference external" href="https://reeleehq.github.io/yb/llms.txt"><code class="docutils literal notranslate"><span class="pre">llms.txt</span></code></a>: an index of every page with a one-line description (<a class="reference external" href="https://llmstxt.org">llms.txt</a> format)</p></li>
+<li><p><a class="reference external" href="https://reeleehq.github.io/yb/yb.md"><code class="docutils literal notranslate"><span class="pre">yb.md</span></code></a>: the whole documentation as one Markdown file</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&lt;page&gt;.html.md</span></code>: a rendered Markdown twin of every page, advertised from each page’s <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;</span></code> with <code class="docutils literal notranslate"><span class="pre">&lt;link</span> <span class="pre">rel=&quot;alternate&quot;</span> <span class="pre">type=&quot;text/markdown&quot;&gt;</span></code></p></li>
-<li><p><a class="reference external" href="https://thorwhalen.github.io/yb/objects.inv"><code class="docutils literal notranslate"><span class="pre">objects.inv</span></code></a>: the Sphinx inventory: a symbol-to-URL index (<code class="docutils literal notranslate"><span class="pre">sphobjinv</span> <span class="pre">convert</span> <span class="pre">plain</span> <span class="pre">objects.inv</span> <span class="pre">-</span></code>)</p></li>
+<li><p><a class="reference external" href="https://reeleehq.github.io/yb/objects.inv"><code class="docutils literal notranslate"><span class="pre">objects.inv</span></code></a>: the Sphinx inventory: a symbol-to-URL index (<code class="docutils literal notranslate"><span class="pre">sphobjinv</span> <span class="pre">convert</span> <span class="pre">plain</span> <span class="pre">objects.inv</span> <span class="pre">-</span></code>)</p></li>
 </ul>
 </section>
 </section>
@@ -411,7 +411,7 @@ machine-readable copies of this documentation.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=4fed8de7"></script>
+</div><script src="_static/documentation_options.js?v=e6adf981"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

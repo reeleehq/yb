@@ -1,4 +1,4 @@
-> built 2026-12-08 09:51 UTC from 5b5475d (main) · yb 0.1.52. Details: build_info.json
+> built 2026-12-10 17:52 UTC from 8c7f43f (main) · yb 0.1.53. Details: build_info.json
 
 # index.html.md
 
@@ -34,7 +34,7 @@ is turned into a platform-neutral [`PublicationContent`]() — title,
 description, keywords, chapters, captions, thumbnail — and thin *adapters* map
 that onto each destination’s API. The media work itself (transcription, chapter
 detection, thumbnails, dubbing/translation) lives in the
-[`mixing`](https://github.com/thorwhalen/mixing) package; `yb` is the
+[`mixing`](https://github.com/reeleehq/mixing) package; `yb` is the
 publication layer on top.
 
 ## Install
@@ -290,7 +290,7 @@ overrides `group`. Named groups (`FIELD_GROUPS`): `engagement`, `overview`,
 ### Publish a song as a music video
 
 You have a song and its cover; YouTube wants a video. `yb.music` renders one
-(through [`muvid.visualize`](https://github.com/thorwhalen/muvid)) and publishes
+(through [`muvid.visualize`](https://github.com/reeleehq/muvid)) and publishes
 it through the same machinery as everything else. Needs `pip install 'yb[music]'`
 (pulls `muvid`, which needs `ffmpeg`); uploading also needs `yb[youtube]`.
 
@@ -401,7 +401,7 @@ terminal on the machine (a phone-driven session), consent by paste-back:
 | `yb.audio_convert` | audio format conversion via ffmpeg                            | core (needs `ffmpeg`)                |
 
 The audio→video rendering itself lives in
-[`muvid.visualize`](https://github.com/thorwhalen/muvid) (canvas, visual
+[`muvid.visualize`](https://github.com/reeleehq/muvid) (canvas, visual
 strategies, loudness, verification); `yb.music` is the publish-facing facade over
 it, and the `music` extra pulls `muvid`.
 
@@ -7052,18 +7052,16 @@ Fetch a video’s live metadata & engagement numbers.
 
 # About this build
 
-This documentation was built on **2026-12-08 09:51 UTC** from commit <a href="https://github.com/reeleehq/yb/commit/5b5475deeca4bf2b76346929e9adf24e718df747"><code>5b5475d</code></a> on branch <code>main</code>, for **yb 0.1.52** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 17:52 UTC** from commit <a href="https://github.com/reeleehq/yb/commit/8c7f43f98bcdb4d70a949fead51404959b9605c6"><code>8c7f43f</code></a> on branch <code>main</code>, for **yb 0.1.53** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.52) is behind the latest release on PyPI (0.1.53): `pip install yb` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                    |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/yb/commit/5b5475deeca4bf2b76346929e9adf24e718df747"><code>5b5475deeca4bf2b76346929e9adf24e718df747</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/yb/commit/8c7f43f98bcdb4d70a949fead51404959b9605c6"><code>8c7f43f98bcdb4d70a949fead51404959b9605c6</code></a> |
 | Branch              | <code>main</code>                                                                                                                                  |
 | Tags at this commit | none                                                                                                                                               |
 | Working tree        | clean                                                                                                                                              |
@@ -7074,9 +7072,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/yb</code>                                                                   |
-| Run          | <a href="https://github.com/reeleehq/yb/actions/runs/48033305908">48033305908</a>          |
+| Run          | <a href="https://github.com/reeleehq/yb/actions/runs/48607391608">48607391608</a>          |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>5b5475deeca4bf2b76346929e9adf24e718df747</code> (in the history of the built commit) |
+| Event commit | <code>8c7f43f98bcdb4d70a949fead51404959b9605c6</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -7101,13 +7099,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/yb/0.1.53/">0.1.53</a>, newer than the documented version (0.1.52).
+Latest release: <a href="https://pypi.org/project/yb/0.1.53/">0.1.53</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/yb && cd yb
-git checkout 5b5475deeca4bf2b76346929e9adf24e718df747
+git checkout 8c7f43f98bcdb4d70a949fead51404959b9605c6
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
@@ -7134,50 +7132,50 @@ Skills are folders holding a `SKILL.md` (the [Agent Skills](https://agentskills.
 Turn songs (.wav/.mp3) into publishable YouTube music videos with the `yb` package: render a still-cover, Ken Burns, or audio-reactive video, derive the thumbnail, loudness-normalize a whole album, verify the result against what YouTube actually accepts, and publish. Use when the user wants to publish a song or album to YouTube, make a music video or visualizer from an audio file, add cover art to a track for upload, or check a rendered music video before shipping it.
 
 ```bash
-gh skill install thorwhalen/yb music2video --agent claude-code
+gh skill install reeleehq/yb music2video --agent claude-code
 ```
 
-Source: [`yb/data/skills/music2video`](https://github.com/thorwhalen/yb/tree/HEAD/yb/data/skills/music2video) (bundled with the pip package).
+Source: [`yb/data/skills/music2video`](https://github.com/reeleehq/yb/tree/HEAD/yb/data/skills/music2video) (bundled with the pip package).
 
 ### `yb-download`
 
 Download a YouTube video, or just its audio, with the `yb` package — including metadata-only lookups, playlists, sidecars (subtitles/thumbnail/description), and converting the downloaded audio to a specific format (mp3, wav, …). Use when the user wants to get/fetch/grab/rip a video or its audio from a YouTube link, extract audio from a video URL, pull a video’s metadata without downloading, or convert an audio file’s format.
 
 ```bash
-gh skill install thorwhalen/yb yb-download --agent claude-code
+gh skill install reeleehq/yb yb-download --agent claude-code
 ```
 
-Source: [`yb/data/skills/yb-download`](https://github.com/thorwhalen/yb/tree/HEAD/yb/data/skills/yb-download) (bundled with the pip package).
+Source: [`yb/data/skills/yb-download`](https://github.com/reeleehq/yb/tree/HEAD/yb/data/skills/yb-download) (bundled with the pip package).
 
 ### `yb-podcast`
 
 Prepare a podcast episode with the `yb` package: show notes, chapter markers (ID3 chapters embedded in the MP3 + a Podlove PSC sidecar), an optional cover-over-audio video (static or Ken Burns), and an RSS episode item. Use when the user wants to turn audio (or a video’s audio) into a publishable podcast episode, generate show notes / podcast chapters, embed chapters in an MP3, make a cover video for an audio episode, or build a podcast RSS feed.
 
 ```bash
-gh skill install thorwhalen/yb yb-podcast --agent claude-code
+gh skill install reeleehq/yb yb-podcast --agent claude-code
 ```
 
-Source: [`yb/data/skills/yb-podcast`](https://github.com/thorwhalen/yb/tree/HEAD/yb/data/skills/yb-podcast) (bundled with the pip package).
+Source: [`yb/data/skills/yb-podcast`](https://github.com/reeleehq/yb/tree/HEAD/yb/data/skills/yb-podcast) (bundled with the pip package).
 
 ### `yb-publish`
 
 Prepare and publish a video to YouTube with the `yb` package: transcribe, derive title/description/keywords, detect chapters, render a thumbnail, upload (with captions), and edit already-published videos (metadata, subtitles, chapters, thumbnail). Use when the user wants to publish/upload a video to YouTube, prepare YouTube metadata/chapters/subtitles, replace or add subtitles on an existing video, or update a published video’s title/ description/tags/thumbnail. For first-time OAuth setup, use yb-setup first.
 
 ```bash
-gh skill install thorwhalen/yb yb-publish --agent claude-code
+gh skill install reeleehq/yb yb-publish --agent claude-code
 ```
 
-Source: [`yb/data/skills/yb-publish`](https://github.com/thorwhalen/yb/tree/HEAD/yb/data/skills/yb-publish) (bundled with the pip package).
+Source: [`yb/data/skills/yb-publish`](https://github.com/reeleehq/yb/tree/HEAD/yb/data/skills/yb-publish) (bundled with the pip package).
 
 ### `yb-setup`
 
 Set up YouTube publishing for the `yb` package: install the right extras, create a Google OAuth client (gcloud optional — the console path works), wire up the credentials, run the one-time consent, and test the connection. Use when the user wants to publish/upload to YouTube for the first time, hits an OAuth or “client secrets” error, sees “accessNotConfigured”, needs to make or replace a YouTube OAuth client, or asks how to authenticate yb with YouTube.
 
 ```bash
-gh skill install thorwhalen/yb yb-setup --agent claude-code
+gh skill install reeleehq/yb yb-setup --agent claude-code
 ```
 
-Source: [`yb/data/skills/yb-setup`](https://github.com/thorwhalen/yb/tree/HEAD/yb/data/skills/yb-setup) (bundled with the pip package).
+Source: [`yb/data/skills/yb-setup`](https://github.com/reeleehq/yb/tree/HEAD/yb/data/skills/yb-setup) (bundled with the pip package).
 
 The bundled skills are also on disk after `pip install yb`, under the package’s `data/skills/` directory; link them into an agent without network access with `skill link-skills <that directory>`.
 
@@ -7185,10 +7183,10 @@ The bundled skills are also on disk after `pip install yb`, under the package’
 
 This site publishes the same documentation in forms that fit an agent’s context window:
 
-- [`llms.txt`](https://thorwhalen.github.io/yb/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
-- [`yb.md`](https://thorwhalen.github.io/yb/yb.md): the whole documentation as one Markdown file
+- [`llms.txt`](https://reeleehq.github.io/yb/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
+- [`yb.md`](https://reeleehq.github.io/yb/yb.md): the whole documentation as one Markdown file
 - `<page>.html.md`: a rendered Markdown twin of every page, advertised from each page’s `<head>` with `<link rel="alternate" type="text/markdown">`
-- [`objects.inv`](https://thorwhalen.github.io/yb/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
+- [`objects.inv`](https://reeleehq.github.io/yb/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
 
 
 # api.html.md

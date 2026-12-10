@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-08T09:51:03Z",
+  "built_at": "2026-12-10T17:52:48Z",
   "package": {
     "name": "yb",
-    "version": "0.1.52",
+    "version": "0.1.53",
     "display_name": "yb",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "5b5475deeca4bf2b76346929e9adf24e718df747",
-    "short_commit": "5b5475d",
+    "commit": "8c7f43f98bcdb4d70a949fead51404959b9605c6",
+    "short_commit": "8c7f43f",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/yb",
-    "commit_url": "https://github.com/reeleehq/yb/commit/5b5475deeca4bf2b76346929e9adf24e718df747",
+    "commit_url": "https://github.com/reeleehq/yb/commit/8c7f43f98bcdb4d70a949fead51404959b9605c6",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/yb",
-    "sha": "5b5475deeca4bf2b76346929e9adf24e718df747",
+    "sha": "8c7f43f98bcdb4d70a949fead51404959b9605c6",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48033305908",
-    "run_url": "https://github.com/reeleehq/yb/actions/runs/48033305908",
+    "run_id": "48607391608",
+    "run_url": "https://github.com/reeleehq/yb/actions/runs/48607391608",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.1.53",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/yb && cd yb\ngit checkout 5b5475deeca4bf2b76346929e9adf24e718df747\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/yb && cd yb\ngit checkout 8c7f43f98bcdb4d70a949fead51404959b9605c6\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.1.52) is behind the latest release on PyPI (0.1.53): `pip install yb` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

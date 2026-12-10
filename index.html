@@ -309,11 +309,11 @@ RSS) — plus a download module for pulling videos back down.</p>
 <section id="why">
 <h2>Why<a class="headerlink" href="#why" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">yb</span></code> separates <strong>what</strong> you publish from <strong>where</strong> you publish it. A media file
-is turned into a platform-neutral <a class="reference external" href="https://github.com/thorwhalen/yb/blob/HEAD/yb/content.py"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">PublicationContent</span></code></span></a> — title,
+is turned into a platform-neutral <a class="reference external" href="https://github.com/reeleehq/yb/blob/HEAD/yb/content.py"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">PublicationContent</span></code></span></a> — title,
 description, keywords, chapters, captions, thumbnail — and thin <em>adapters</em> map
 that onto each destination’s API. The media work itself (transcription, chapter
 detection, thumbnails, dubbing/translation) lives in the
-<a class="reference external" href="https://github.com/thorwhalen/mixing"><code class="docutils literal notranslate"><span class="pre">mixing</span></code></a> package; <code class="docutils literal notranslate"><span class="pre">yb</span></code> is the
+<a class="reference external" href="https://github.com/reeleehq/mixing"><code class="docutils literal notranslate"><span class="pre">mixing</span></code></a> package; <code class="docutils literal notranslate"><span class="pre">yb</span></code> is the
 publication layer on top.</p>
 </section>
 <section id="install">
@@ -544,7 +544,7 @@ overrides <code class="docutils literal notranslate"><span class="pre">group</sp
 <section id="publish-a-song-as-a-music-video">
 <h3>Publish a song as a music video<a class="headerlink" href="#publish-a-song-as-a-music-video" title="Link to this heading">¶</a></h3>
 <p>You have a song and its cover; YouTube wants a video. <code class="docutils literal notranslate"><span class="pre">yb.music</span></code> renders one
-(through <a class="reference external" href="https://github.com/thorwhalen/muvid"><code class="docutils literal notranslate"><span class="pre">muvid.visualize</span></code></a>) and publishes
+(through <a class="reference external" href="https://github.com/reeleehq/muvid"><code class="docutils literal notranslate"><span class="pre">muvid.visualize</span></code></a>) and publishes
 it through the same machinery as everything else. Needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'yb[music]'</span></code>
 (pulls <code class="docutils literal notranslate"><span class="pre">muvid</span></code>, which needs <code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code>); uploading also needs <code class="docutils literal notranslate"><span class="pre">yb[youtube]</span></code>.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">yb.music</span><span class="w"> </span><span class="kn">import</span> <span class="n">prepare_music_video</span><span class="p">,</span> <span class="n">publish_music</span><span class="p">,</span> <span class="n">publish_folder</span>
@@ -673,7 +673,7 @@ compliance audit, uploads may be forced to <strong>private</strong> even when yo
 </table>
 </div>
 <p>The audio→video rendering itself lives in
-<a class="reference external" href="https://github.com/thorwhalen/muvid"><code class="docutils literal notranslate"><span class="pre">muvid.visualize</span></code></a> (canvas, visual
+<a class="reference external" href="https://github.com/reeleehq/muvid"><code class="docutils literal notranslate"><span class="pre">muvid.visualize</span></code></a> (canvas, visual
 strategies, loudness, verification); <code class="docutils literal notranslate"><span class="pre">yb.music</span></code> is the publish-facing facade over
 it, and the <code class="docutils literal notranslate"><span class="pre">music</span></code> extra pulls <code class="docutils literal notranslate"><span class="pre">muvid</span></code>.</p>
 <p class="epythet-aggregates">This documentation as a single file: <a href="yb.md">yb.md</a> (Markdown, for agents).</p>
@@ -682,7 +682,7 @@ it, and the <code class="docutils literal notranslate"><span class="pre">music</
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-08 09:51 UTC from <a href="https://github.com/reeleehq/yb/commit/5b5475deeca4bf2b76346929e9adf24e718df747">5b5475d</a> (main) · yb 0.1.52 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-10 17:52 UTC from <a href="https://github.com/reeleehq/yb/commit/8c7f43f98bcdb4d70a949fead51404959b9605c6">8c7f43f</a> (main) · yb 0.1.53 · <a href="about-this-build.html">about this build</a></p>
         </article>
       </div>
       <footer>
@@ -752,7 +752,7 @@ it, and the <code class="docutils literal notranslate"><span class="pre">music</
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=4fed8de7"></script>
+</div><script src="_static/documentation_options.js?v=e6adf981"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

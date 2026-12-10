@@ -5,19 +5,17 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-08 09:51 UTC** from commit <a href="https://github.com/reeleehq/yb/commit/5b5475deeca4bf2b76346929e9adf24e718df747"><code>5b5475d</code></a> on branch <code>main</code>, for **yb 0.1.52** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 17:52 UTC** from commit <a href="https://github.com/reeleehq/yb/commit/8c7f43f98bcdb4d70a949fead51404959b9605c6"><code>8c7f43f</code></a> on branch <code>main</code>, for **yb 0.1.53** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.52) is behind the latest release on PyPI (0.1.53): `pip install yb` gives newer code than these docs describe.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/yb/commit/5b5475deeca4bf2b76346929e9adf24e718df747"><code>5b5475deeca4bf2b76346929e9adf24e718df747</code></a> |
+| Commit | <a href="https://github.com/reeleehq/yb/commit/8c7f43f98bcdb4d70a949fead51404959b9605c6"><code>8c7f43f98bcdb4d70a949fead51404959b9605c6</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,9 +26,9 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>reeleehq/yb</code> |
-| Run | <a href="https://github.com/reeleehq/yb/actions/runs/48033305908">48033305908</a> |
+| Run | <a href="https://github.com/reeleehq/yb/actions/runs/48607391608">48607391608</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>5b5475deeca4bf2b76346929e9adf24e718df747</code> (in the history of the built commit) |
+| Event commit | <code>8c7f43f98bcdb4d70a949fead51404959b9605c6</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,13 +53,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/yb/0.1.53/">0.1.53</a>, newer than the documented version (0.1.52).
+Latest release: <a href="https://pypi.org/project/yb/0.1.53/">0.1.53</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/yb && cd yb
-git checkout 5b5475deeca4bf2b76346929e9adf24e718df747
+git checkout 8c7f43f98bcdb4d70a949fead51404959b9605c6
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
