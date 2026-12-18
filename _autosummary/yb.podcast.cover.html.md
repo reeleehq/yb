@@ -16,7 +16,7 @@ normalization. Needs `pip install 'yb[music]'` (pulls `muvid`).
 | [`cover_video`](#yb.podcast.cover.cover_video)(audio, image, \*[, saveas, ...])   | Render a video of `image` held over `audio`.   |
 |-------------------------------------------------------------------------------------------------|------------------------------------------------|
 
-### yb.podcast.cover.cover_video(audio, image, , saveas=None, ken_burns=False, size=None, fps=None, layout=None)
+### yb.podcast.cover.cover_video(audio, image, `*`, saveas=None, ken_burns=False, size=None, fps=None, layout=None)
 
 Render a video of `image` held over `audio`.
 

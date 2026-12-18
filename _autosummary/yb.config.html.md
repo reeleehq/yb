@@ -172,7 +172,7 @@ Config file location (in [`config_dir()`](#yb.config.config_dir)).
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### yb.config.load_config(config_file=None, , profile=None, \*\*overrides)
+### yb.config.load_config(config_file=None, `*`, profile=None, \*\*overrides)
 
 Load publishing defaults from `config_file` (or the default location).
 

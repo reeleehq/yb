@@ -506,13 +506,11 @@ interactive chapters. Short clips simply get none.</p>
 <span class="p">)</span>  <span class="c1"># new takes old's playlist spots; old goes private</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">supersede</span></code> does not change the new video’s privacy unless you pass <code class="docutils literal notranslate"><span class="pre">new_privacy=</span></code>, and uploads are <code class="docutils literal notranslate"><span class="pre">unlisted</span></code> by default. So superseding a <strong>public</strong> video with a fresh upload leaves the public with neither: the old one goes private and the re-cut stays unlisted. When that happens, <code class="docutils literal notranslate"><span class="pre">supersede</span></code> emits a <code class="docutils literal notranslate"><span class="pre">VisibilityDropWarning</span></code> before it changes anything. Pass <code class="docutils literal notranslate"><span class="pre">new_privacy=&quot;public&quot;</span></code> to publish the re-cut, or make the warning an error to refuse such calls:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">yb.youtube</span><span class="w"> </span><span class="kn">import</span> <span class="n">VisibilityDropWarning</span>
+<p><code class="docutils literal notranslate"><span class="pre">supersede</span></code> does not change the new video’s privacy unless you pass <code class="docutils literal notranslate"><span class="pre">new_privacy=</span></code>, and uploads are <code class="docutils literal notranslate"><span class="pre">unlisted</span></code> by default. So superseding a <strong>public</strong> video with a fresh upload would leave the public with neither: the old one goes private and the re-cut stays unlisted. In that case <code class="docutils literal notranslate"><span class="pre">supersede</span></code> refuses with <code class="docutils literal notranslate"><span class="pre">VisibilityDropError</span></code> before it changes anything. Pass <code class="docutils literal notranslate"><span class="pre">new_privacy=&quot;public&quot;</span></code> to publish the re-cut, or the lower value (<code class="docutils literal notranslate"><span class="pre">new_privacy=&quot;unlisted&quot;</span></code>) to confirm the drop on purpose; an explicit drop, or a re-cut scheduled to publish later, only emits a <code class="docutils literal notranslate"><span class="pre">VisibilityDropWarning</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">yb.youtube</span><span class="w"> </span><span class="kn">import</span> <span class="n">supersede</span>
 
-<span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span>
-    <span class="s2">"error"</span><span class="p">,</span> <span class="n">VisibilityDropWarning</span>
-<span class="p">)</span>  <span class="c1"># supersede now raises, changing nothing</span>
+<span class="n">supersede</span><span class="p">(</span><span class="s2">"OLD_ID"</span><span class="p">,</span> <span class="s2">"NEW_ID"</span><span class="p">)</span>  <span class="c1"># VisibilityDropError if the public would lose the video</span>
+<span class="n">supersede</span><span class="p">(</span><span class="s2">"OLD_ID"</span><span class="p">,</span> <span class="s2">"NEW_ID"</span><span class="p">,</span> <span class="n">new_privacy</span><span class="o">=</span><span class="s2">"public"</span><span class="p">)</span>  <span class="c1"># publishes the re-cut in its place</span>
 </pre></div>
 </div>
 </section>
@@ -682,7 +680,7 @@ it, and the <code class="docutils literal notranslate"><span class="pre">music</
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-10 17:52 UTC from <a href="https://github.com/reeleehq/yb/commit/8c7f43f98bcdb4d70a949fead51404959b9605c6">8c7f43f</a> (main) · yb 0.1.53 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-18 15:00 UTC from <a href="https://github.com/reeleehq/yb/commit/0dfdf9d4b7004a62a400f8d1cf437dd58f40ce7e">0dfdf9d</a> (main) · yb 0.1.54 · <a href="about-this-build.html">about this build</a></p>
         </article>
       </div>
       <footer>
@@ -752,7 +750,7 @@ it, and the <code class="docutils literal notranslate"><span class="pre">music</
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=e6adf981"></script>
+</div><script src="_static/documentation_options.js?v=0e8eb831"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

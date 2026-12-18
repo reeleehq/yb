@@ -78,7 +78,7 @@ Pure: pass the dict returned by the API. Missing pieces (from a partial
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.stats.render_table(data, , fields=None)
+### yb.youtube.stats.render_table(data, `*`, fields=None)
 
 Render metadata as an ASCII table.
 
@@ -88,7 +88,7 @@ of flat dicts renders one row per video with `fields` as columns.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### yb.youtube.stats.resolve_fields(, group=None, fields=None, available=None)
+### yb.youtube.stats.resolve_fields(`*`, group=None, fields=None, available=None)
 
 Resolve the ordered field list to show.
 
@@ -98,14 +98,14 @@ field. An unknown `group` raises `KeyError` naming the valid options.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### yb.youtube.stats.select_fields(flat, , group=None, fields=None)
+### yb.youtube.stats.select_fields(flat, `*`, group=None, fields=None)
 
 Return an ordered subset of `flat` per `fields`/`group`.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.stats.video_metadata(video_id, , group=None, fields=None, part='snippet,statistics,contentDetails,status', as_table=False, service=None, \*\*cred_kwargs)
+### yb.youtube.stats.video_metadata(video_id, `*`, group=None, fields=None, part='snippet,statistics,contentDetails,status', as_table=False, service=None, \*\*cred_kwargs)
 
 Fetch a video’s live metadata & engagement numbers.
 

@@ -424,7 +424,7 @@ The span as recorded on a result’s `info` (for provenance).
 * **Type:**
   Compact, filename-safe form
 
-#### *classmethod* of(, start=None, end=None)
+#### *classmethod* of(`*`, start=None, end=None)
 
 Build from user input; `None` when neither bound is given.
 
@@ -484,7 +484,7 @@ Never raises. Each problem is a message ending with the fix.
 * **Returns:**
   The problems found; empty when downloads should work.
 
-### yb.download.convert_audio(src, audio_format, , output=None, bitrate=None, overwrite=True, extra_ffmpeg_args=())
+### yb.download.convert_audio(src, audio_format, `*`, output=None, bitrate=None, overwrite=True, extra_ffmpeg_args=())
 
 Convert `src` to `audio_format`, returning the resulting path.
 
@@ -570,7 +570,7 @@ never collide); on any failure that directory is removed.
 * **Return type:**
   [`AudioDownload`](yb.download.bounded.html.md#yb.download.bounded.AudioDownload)
 
-### yb.download.download_youtube_audio(url, , download_dir=None, audio_format=None, bitrate=None, keep_original=False, on_error='raise', fmt='bestaudio/best', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn')
+### yb.download.download_youtube_audio(url, `*`, download_dir=None, audio_format=None, bitrate=None, keep_original=False, on_error='raise', fmt='bestaudio/best', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn')
 
 Download only a video’s audio (no video stream).
 
@@ -645,7 +645,7 @@ Pass `audio_format` to get a specific format instead:
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `on_error` is not `"raise"` or `"warn"`.
   * [**AudioConversionError**](#yb.download.AudioConversionError) – If conversion fails and `on_error="raise"`.
 
-### yb.download.download_youtube_playlist(url, , download_dir=None, playlist_items=None, skip_first=False, title_reject=None, download_archive=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=True, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), cookies_from_browser=None, extractor_args=None, quiet=True, extra_opts=None, cookies_file=None, pace=None, item_folders=False, embed_metadata=False, on_subtitle_error='warn')
+### yb.download.download_youtube_playlist(url, `*`, download_dir=None, playlist_items=None, skip_first=False, title_reject=None, download_archive=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=True, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), cookies_from_browser=None, extractor_args=None, quiet=True, extra_opts=None, cookies_file=None, pace=None, item_folders=False, embed_metadata=False, on_subtitle_error='warn')
 
 Download all (or a selected subset of) a YouTube playlist’s videos.
 
@@ -735,7 +735,7 @@ stream, e.g. `.m4a`, without re-encoding).
   in playlist order. Entries skipped by selection/filter or that failed
   (under `ignoreerrors`) are omitted.
 
-### yb.download.download_youtube_subtitles(url, , download_dir=None, subtitle_langs=('en',), auto_subtitles=True, filename_template='%(title)s (%(id)s).%(ext)s', quiet=True, extra_opts=None, cookies_file=None, pace=None)
+### yb.download.download_youtube_subtitles(url, `*`, download_dir=None, subtitle_langs=('en',), auto_subtitles=True, filename_template='%(title)s (%(id)s).%(ext)s', quiet=True, extra_opts=None, cookies_file=None, pace=None)
 
 Download only a video’s subtitles (no media); returns the files written.
 
@@ -769,7 +769,7 @@ the same folder, named like the video so they sit beside it:
 * **Raises:**
   [**RateLimitedError**](#yb.download.RateLimitedError) – On HTTP 429 or a “confirm you’re not a bot” wall.
 
-### yb.download.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn', on_media_refused='raise')
+### yb.download.download_youtube_video(url, `*`, download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn', on_media_refused='raise')
 
 Download a YouTube video to `download_dir` (default `~/Downloads`).
 
@@ -869,7 +869,7 @@ Find Deno on `PATH`, else in its standard install location.
 * **Returns:**
   The runtime found, or `None`.
 
-### yb.download.install_subtitle_fallback(ydl, , on_subtitle_error, stop_at_first=False, processed=None)
+### yb.download.install_subtitle_fallback(ydl, `*`, on_subtitle_error, stop_at_first=False, processed=None)
 
 Make `ydl` survive a failed subtitle fetch; returns the failures as they happen.
 
@@ -914,7 +914,7 @@ link-local and cloud-metadata hosts.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### yb.download.search_youtube(query, , limit=5, sp=None, creative_commons=False, min_s=None, max_s=None, max_age_days=None, keep=None, scan=50, extra_opts=None, cookies_file=None)
+### yb.download.search_youtube(query, `*`, limit=5, sp=None, creative_commons=False, min_s=None, max_s=None, max_age_days=None, keep=None, scan=50, extra_opts=None, cookies_file=None)
 
 Search YouTube by name; returns up to `limit` hits, best match first.
 
@@ -992,7 +992,7 @@ The storyboard formats in a yt-dlp info dict, largest first.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### yb.download.with_licenses(hits, , matching='creative commons', on_error='skip', info_for=None, extra_opts=None, cookies_file=None)
+### yb.download.with_licenses(hits, `*`, matching='creative commons', on_error='skip', info_for=None, extra_opts=None, cookies_file=None)
 
 The `hits` whose full info declares a licence matching `matching`, in order.
 
@@ -1011,7 +1011,7 @@ licence reads as none) never matches.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`LicensedHit`](yb.download.licenses.html.md#yb.download.licenses.LicensedHit)]
 
-### yb.download.youtube_playlist_info(url, , playlist_items=None, flat=True, extra_opts=None, cookies_file=None)
+### yb.download.youtube_playlist_info(url, `*`, playlist_items=None, flat=True, extra_opts=None, cookies_file=None)
 
 Fetch a playlist’s per-video metadata without downloading.
 
@@ -1031,7 +1031,7 @@ and trimmed to `_INFO_FIELDS` (slower, but includes duration/fps/etc.).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### yb.download.youtube_storyboard(url, , format_id='sb0', extra_opts=None, cookies_file=None, ydl_cls=None)
+### yb.download.youtube_storyboard(url, `*`, format_id='sb0', extra_opts=None, cookies_file=None, ydl_cls=None)
 
 Fetch a video’s storyboard (metadata plus its sprite sheets; no video).
 
@@ -1047,7 +1047,7 @@ Fetch a video’s storyboard (metadata plus its sprite sheets; no video).
 * **Return type:**
   [`Storyboard`](yb.download.storyboards.html.md#yb.download.storyboards.Storyboard)
 
-### yb.download.youtube_video_info(url, , extra_opts=None, cookies_file=None)
+### yb.download.youtube_video_info(url, `*`, extra_opts=None, cookies_file=None)
 
 Fetch a video’s metadata without downloading it.
 

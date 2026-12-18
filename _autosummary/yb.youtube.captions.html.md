@@ -60,42 +60,42 @@ When `True`, uploaded but not published to viewers.
 * **Type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### yb.youtube.captions.delete_caption(caption_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.captions.delete_caption(caption_id, `*`, service=None, \*\*cred_kwargs)
 
 Delete a caption track (`captions.delete`).
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### yb.youtube.captions.download_caption(caption_id, , tfmt='srt', service=None, \*\*cred_kwargs)
+### yb.youtube.captions.download_caption(caption_id, `*`, tfmt='srt', service=None, \*\*cred_kwargs)
 
 Download a caption track’s content (`captions.download`), default SRT.
 
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### yb.youtube.captions.insert_caption(video_id, path, , language, name='', is_draft=False, service=None, \*\*cred_kwargs)
+### yb.youtube.captions.insert_caption(video_id, path, `*`, language, name='', is_draft=False, service=None, \*\*cred_kwargs)
 
 Insert a new caption track (`captions.insert`).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.captions.list_captions(video_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.captions.list_captions(video_id, `*`, service=None, \*\*cred_kwargs)
 
 List caption tracks on a video (each item’s snippet has language/name/trackKind/status).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### yb.youtube.captions.update_caption(caption_id, path, , is_draft=None, service=None, \*\*cred_kwargs)
+### yb.youtube.captions.update_caption(caption_id, path, `*`, is_draft=None, service=None, \*\*cred_kwargs)
 
 Replace the content of an existing caption track (`captions.update`).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.captions.upsert_caption(video_id, track, , language=None, name='', is_draft=False, replace=True, service=None, \*\*cred_kwargs)
+### yb.youtube.captions.upsert_caption(video_id, track, `*`, language=None, name='', is_draft=False, replace=True, service=None, \*\*cred_kwargs)
 
 Insert a caption track, or update the existing same-language one.
 

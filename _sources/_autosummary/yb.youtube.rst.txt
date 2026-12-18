@@ -70,6 +70,7 @@ yb.youtube
       ConsentRequired
       ConsentPending
       WrongChannel
+      VisibilityDropError
       VisibilityDropWarning
       PartialPublish
    

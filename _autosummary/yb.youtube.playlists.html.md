@@ -24,7 +24,7 @@ re-running is idempotent.
 | [`playlists_containing`](#yb.youtube.playlists.playlists_containing)(video_id, \*[, service])       | Ids of the authenticated channel's playlists that hold `video_id`.        |
 | [`remove_from_playlist`](#yb.youtube.playlists.remove_from_playlist)(video_id, playlist_id, \*)     | Remove every occurrence of `video_id` from `playlist_id`.                 |
 
-### yb.youtube.playlists.add_to_playlist(video_id, playlist_id, , position=None, service=None, \*\*cred_kwargs)
+### yb.youtube.playlists.add_to_playlist(video_id, playlist_id, `*`, position=None, service=None, \*\*cred_kwargs)
 
 Add `video_id` to `playlist_id` (`playlistItems.insert`).
 
@@ -34,7 +34,7 @@ Appended at the end, or inserted at the 0-based `position` when given
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.playlists.add_video_to_playlist(video_id, title, , create=True, privacy_status='private', skip_if_present=True, service=None, \*\*cred_kwargs)
+### yb.youtube.playlists.add_video_to_playlist(video_id, title, `*`, create=True, privacy_status='private', skip_if_present=True, service=None, \*\*cred_kwargs)
 
 Find-or-create the playlist named `title` and append `video_id`.
 
@@ -50,14 +50,14 @@ playlist is left alone instead of duplicated.
 * **Raises:**
   [**KeyError**](https://docs.python.org/3/builtins/exceptions.html#KeyError) – the playlist is absent and `create=False`.
 
-### yb.youtube.playlists.create_playlist(title, , description='', privacy_status='private', service=None, \*\*cred_kwargs)
+### yb.youtube.playlists.create_playlist(title, `*`, description='', privacy_status='private', service=None, \*\*cred_kwargs)
 
 Create a playlist and return its id.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### yb.youtube.playlists.ensure_playlist(title, , create=True, description='', privacy_status='private', service=None, \*\*cred_kwargs)
+### yb.youtube.playlists.ensure_playlist(title, `*`, create=True, description='', privacy_status='private', service=None, \*\*cred_kwargs)
 
 Return the id of the playlist titled `title`, creating it if missing.
 
@@ -66,7 +66,7 @@ Returns `None` only when the playlist is absent and `create=False`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### yb.youtube.playlists.find_playlist(title, , service=None, \*\*cred_kwargs)
+### yb.youtube.playlists.find_playlist(title, `*`, service=None, \*\*cred_kwargs)
 
 Return the id of the caller’s playlist titled `title` (or `None`).
 
@@ -76,28 +76,28 @@ titles, so prefer unique playlist names.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### yb.youtube.playlists.first_position(video_id, playlist_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.playlists.first_position(video_id, playlist_id, `*`, service=None, \*\*cred_kwargs)
 
 The 0-based position of `video_id`’s first occurrence (`None` if absent).
 
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### yb.youtube.playlists.is_video_in_playlist(video_id, playlist_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.playlists.is_video_in_playlist(video_id, playlist_id, `*`, service=None, \*\*cred_kwargs)
 
 Whether `video_id` is already an item of `playlist_id` (paginated).
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### yb.youtube.playlists.list_my_playlists(, service=None, \*\*cred_kwargs)
+### yb.youtube.playlists.list_my_playlists(`*`, service=None, \*\*cred_kwargs)
 
 Return all playlists owned by the authenticated channel (paginated).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### yb.youtube.playlists.playlist_item_ids(video_id, playlist_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.playlists.playlist_item_ids(video_id, playlist_id, `*`, service=None, \*\*cred_kwargs)
 
 The `playlistItems` ids holding `video_id` in `playlist_id`.
 
@@ -106,7 +106,7 @@ A list, because a video can sit in one playlist more than once.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### yb.youtube.playlists.playlists_containing(video_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.playlists.playlists_containing(video_id, `*`, service=None, \*\*cred_kwargs)
 
 Ids of the authenticated channel’s playlists that hold `video_id`.
 
@@ -116,7 +116,7 @@ plus the `playlists.list` pages: on a large channel, budget for it.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### yb.youtube.playlists.remove_from_playlist(video_id, playlist_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.playlists.remove_from_playlist(video_id, playlist_id, `*`, service=None, \*\*cred_kwargs)
 
 Remove every occurrence of `video_id` from `playlist_id`.
 

@@ -475,10 +475,13 @@ client (see the <code class="docutils literal notranslate"><span class="pre">yb-
 <tr class="row-odd"><td><p><a class="reference internal" href="#yb.youtube.WrongChannel" title="yb.youtube.WrongChannel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WrongChannel</span></code></a></p></td>
 <td><p>The token uploads to a different channel than the profile expects.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#yb.youtube.VisibilityDropWarning" title="yb.youtube.VisibilityDropWarning"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VisibilityDropWarning</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#yb.youtube.VisibilityDropError" title="yb.youtube.VisibilityDropError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VisibilityDropError</span></code></a></p></td>
+<td><p><a class="reference internal" href="#yb.youtube.supersede" title="yb.youtube.supersede"><code class="xref py py-func docutils literal notranslate"><span class="pre">supersede()</span></code></a> refused: the re-cut would end up less visible than the original, and <code class="docutils literal notranslate"><span class="pre">new_privacy</span></code> was not given (yb#30, option b).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#yb.youtube.VisibilityDropWarning" title="yb.youtube.VisibilityDropWarning"><code class="xref py py-obj docutils literal notranslate"><span class="pre">VisibilityDropWarning</span></code></a></p></td>
 <td><p><a class="reference internal" href="#yb.youtube.supersede" title="yb.youtube.supersede"><code class="xref py py-func docutils literal notranslate"><span class="pre">supersede()</span></code></a> leaves the re-cut less visible than the original was.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#yb.youtube.PartialPublish" title="yb.youtube.PartialPublish"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PartialPublish</span></code></a>(result, *, step, error)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#yb.youtube.PartialPublish" title="yb.youtube.PartialPublish"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PartialPublish</span></code></a>(result, *, step, error)</p></td>
 <td><p>The video was uploaded, then a later step failed (yb#21).</p></td>
 </tr>
 </tbody>
@@ -731,6 +734,17 @@ not to stylised artwork or a visualizer. Left unset when <code class="docutils l
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="yb.youtube.VisibilityDropError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">yb.youtube.</span></span><span class="sig-name descname"><span class="pre">VisibilityDropError</span></span><a class="reference internal" href="../_modules/yb/youtube/api.html#VisibilityDropError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yb.youtube.VisibilityDropError" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
+<p><a class="reference internal" href="#yb.youtube.supersede" title="yb.youtube.supersede"><code class="xref py py-func docutils literal notranslate"><span class="pre">supersede()</span></code></a> refused: the re-cut would end up less visible than the
+original, and <code class="docutils literal notranslate"><span class="pre">new_privacy</span></code> was not given (yb#30, option b).</p>
+<p>Raised before anything is changed, so the call is safe to re-run with
+<code class="docutils literal notranslate"><span class="pre">new_privacy=</span></code> set (<code class="docutils literal notranslate"><span class="pre">&quot;public&quot;</span></code> to publish the re-cut, or the lower value
+to confirm the drop on purpose).</p>
 </dd></dl>
 
 <dl class="py exception">
@@ -1317,10 +1331,12 @@ scheduled publish. It is never deleted.</p></li>
 </ol>
 <p>The new video keeps its own privacy unless <code class="docutils literal notranslate"><span class="pre">new_privacy</span></code> is given, and an
 upload is <code class="docutils literal notranslate"><span class="pre">unlisted</span></code> by default: so the re-cut of a public video is NOT
-made public for you. When the result is less visible than the old video
-was (a public original, an unlisted re-cut), a <a class="reference internal" href="#yb.youtube.VisibilityDropWarning" title="yb.youtube.VisibilityDropWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">VisibilityDropWarning</span></code></a>
-is emitted before anything changes; pass <code class="docutils literal notranslate"><span class="pre">new_privacy=&quot;public&quot;</span></code> to publish
-the re-cut, or turn the warning into an error to refuse such calls.</p>
+made public for you. When the result would be less visible than the old
+video was (a public original, an unlisted re-cut) and <code class="docutils literal notranslate"><span class="pre">new_privacy</span></code> is not
+given, the call is refused with <a class="reference internal" href="#yb.youtube.VisibilityDropError" title="yb.youtube.VisibilityDropError"><code class="xref py py-class docutils literal notranslate"><span class="pre">VisibilityDropError</span></code></a> before anything
+changes; pass <code class="docutils literal notranslate"><span class="pre">new_privacy=&quot;public&quot;</span></code> to publish the re-cut, or the lower
+value to confirm the drop. An explicit drop, or a re-cut scheduled to publish
+later, only emits a <a class="reference internal" href="#yb.youtube.VisibilityDropWarning" title="yb.youtube.VisibilityDropWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">VisibilityDropWarning</span></code></a>.</p>
 <p>Captions and thumbnails are not copied: upload them with the new video
 (<a class="reference internal" href="#yb.youtube.publish_video" title="yb.youtube.publish_video"><code class="xref py py-func docutils literal notranslate"><span class="pre">yb.youtube.publish_video()</span></code></a>). Safe to re-run: every step checks
 before it acts. Quota: see <a class="reference internal" href="#yb.youtube.playlists_containing" title="yb.youtube.playlists_containing"><code class="xref py py-func docutils literal notranslate"><span class="pre">yb.youtube.playlists_containing()</span></code></a>; each
@@ -1590,6 +1606,7 @@ table <code class="docutils literal notranslate"><span class="pre">str</span></c
 <li><a class="reference internal" href="#yb.youtube.VideoMetadata.update_snippet"><code class="docutils literal notranslate"><span class="pre">VideoMetadata.update_snippet()</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#yb.youtube.VisibilityDropError"><code class="docutils literal notranslate"><span class="pre">VisibilityDropError</span></code></a></li>
 <li><a class="reference internal" href="#yb.youtube.VisibilityDropWarning"><code class="docutils literal notranslate"><span class="pre">VisibilityDropWarning</span></code></a></li>
 <li><a class="reference internal" href="#yb.youtube.WrongChannel"><code class="docutils literal notranslate"><span class="pre">WrongChannel</span></code></a></li>
 <li><a class="reference internal" href="#yb.youtube.add_stats"><code class="docutils literal notranslate"><span class="pre">add_stats()</span></code></a></li>
@@ -1650,7 +1667,7 @@ table <code class="docutils literal notranslate"><span class="pre">str</span></c
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=e6adf981"></script>
+</div><script src="../_static/documentation_options.js?v=0e8eb831"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

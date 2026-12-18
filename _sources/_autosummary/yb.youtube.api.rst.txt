@@ -21,5 +21,6 @@ yb.youtube.api
 
    .. autosummary::
    
+      VisibilityDropError
       VisibilityDropWarning
    

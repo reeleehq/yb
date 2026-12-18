@@ -44,7 +44,7 @@ the `yb auth` command drive it. Nothing here writes the token — the caller
 | [`ConsentPending`](#yb.youtube.paste_consent.ConsentPending)(url, \*, redirect_uri[, ...])   | Consent was started, and now waits for the user to paste the redirect back.   |
 |-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
 
-### *exception* yb.youtube.paste_consent.ConsentPending(url, , redirect_uri, profile=None, login_hint=None)
+### *exception* yb.youtube.paste_consent.ConsentPending(url, `*`, redirect_uri, profile=None, login_hint=None)
 
 Bases: [`ConsentRequired`](yb.youtube.auth.html.md#yb.youtube.auth.ConsentRequired)
 
@@ -81,7 +81,7 @@ Generous, because the gap is a human’s: a phone-driven session may take hours
 to come back with the redirect. Google’s own limit is on the one-time *code*
 it issues after consent, not on the URL, so this only bounds our bookkeeping.
 
-### yb.youtube.paste_consent.finish_paste_consent(authorization_response, , client_secrets_file=None, pending_file=None)
+### yb.youtube.paste_consent.finish_paste_consent(authorization_response, `*`, client_secrets_file=None, pending_file=None)
 
 Complete a consent begun by [`start_paste_consent()`](#yb.youtube.paste_consent.start_paste_consent); return credentials.
 
@@ -99,7 +99,7 @@ account) cannot overwrite each other.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### yb.youtube.paste_consent.start_paste_consent(, client_secrets_file=None, scopes=['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl'], port=8080, pending_file=None, reuse_pending=True, login_hint=None)
+### yb.youtube.paste_consent.start_paste_consent(`*`, client_secrets_file=None, scopes=['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl'], port=8080, pending_file=None, reuse_pending=True, login_hint=None)
 
 Begin paste-back consent and return the URL to open.
 

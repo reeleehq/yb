@@ -79,7 +79,7 @@ The span as recorded on a result’s `info` (for provenance).
 * **Type:**
   Compact, filename-safe form
 
-#### *classmethod* of(, start=None, end=None)
+#### *classmethod* of(`*`, start=None, end=None)
 
 Build from user input; `None` when neither bound is given.
 
@@ -111,7 +111,7 @@ Seconds from a number or a `"[[h:]m:]s[.fraction]"` string.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### yb.download.ranges.range_opts(time_range, , precise_cuts=False, range_func=None)
+### yb.download.ranges.range_opts(time_range, `*`, precise_cuts=False, range_func=None)
 
 The yt-dlp options that download only `time_range`.
 
@@ -122,7 +122,7 @@ The yt-dlp options that download only `time_range`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### yb.download.ranges.ranged_filename_template(template, time_range, , precise_cuts=False)
+### yb.download.ranges.ranged_filename_template(template, time_range, `*`, precise_cuts=False)
 
 `template` with the range before the extension: `"T (id) [7.9-8.75].mp4"`.
 

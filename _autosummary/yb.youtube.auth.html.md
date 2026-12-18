@@ -112,7 +112,7 @@ The default profile keeps `youtube_token.json`; a named profile gets
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### yb.youtube.auth.get_credentials(, client_secrets_file=None, token_file=None, profile=None, scopes=['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl'], open_browser=True, port=0, timeout_seconds=300.0, interactive=True, consent='local', authorization_response=None, login_hint=None)
+### yb.youtube.auth.get_credentials(`*`, client_secrets_file=None, token_file=None, profile=None, scopes=['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl'], open_browser=True, port=0, timeout_seconds=300.0, interactive=True, consent='local', authorization_response=None, login_hint=None)
 
 Return OAuth user credentials, running the consent flow if needed.
 
@@ -173,7 +173,7 @@ publishing helpers. The few entry points that take none (notably
 `yb.music.publish.publish_folder()`) still work headlessly: call this
 once to mint the token, after which nothing prompts again.
 
-### yb.youtube.auth.get_service(, credentials=None, \*\*cred_kwargs)
+### yb.youtube.auth.get_service(`*`, credentials=None, \*\*cred_kwargs)
 
 Build a YouTube Data API v3 service object.
 

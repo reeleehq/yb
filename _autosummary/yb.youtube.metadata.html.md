@@ -91,7 +91,7 @@ not to stylised artwork or a visualizer. Left unset when `None`.
 * **Type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### *classmethod* from_content(content, , category_id='28', with_chapters=True, contains_synthetic_media=None)
+#### *classmethod* from_content(content, `*`, category_id='28', with_chapters=True, contains_synthetic_media=None)
 
 Build YouTube metadata from a platform-neutral content bundle.
 
@@ -102,7 +102,7 @@ Embeds the chapters block into the description (when present and
 * **Return type:**
   [`VideoMetadata`](#yb.youtube.metadata.VideoMetadata)
 
-#### insert_body(, privacy_status='unlisted')
+#### insert_body(`*`, privacy_status='unlisted')
 
 Build the `videos.insert` body (snippet + status).
 

@@ -10,7 +10,7 @@ title, body, then a chapters list (`M:SS Title`) when chapters are present.
 | [`format_show_notes`](#yb.podcast.shownotes.format_show_notes)(content, \*[, include_chapters])   | Render show notes (title + description + optional chapters) as text.   |
 |-------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
 
-### yb.podcast.shownotes.format_show_notes(content, , include_chapters=True)
+### yb.podcast.shownotes.format_show_notes(content, `*`, include_chapters=True)
 
 Render show notes (title + description + optional chapters) as text.
 

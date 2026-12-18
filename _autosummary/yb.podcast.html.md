@@ -56,7 +56,7 @@ Build podcast RSS XML for `channel` and its `episodes`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### yb.podcast.cover_video(audio, image, , saveas=None, ken_burns=False, size=None, fps=None, layout=None)
+### yb.podcast.cover_video(audio, image, `*`, saveas=None, ken_burns=False, size=None, fps=None, layout=None)
 
 Render a video of `image` held over `audio`.
 
@@ -82,14 +82,14 @@ looks deliberate at 1080p.
         'yb[music]'`).
   * **FfmpegError** – ffmpeg is missing, or the render failed.
 
-### yb.podcast.format_show_notes(content, , include_chapters=True)
+### yb.podcast.format_show_notes(content, `*`, include_chapters=True)
 
 Render show notes (title + description + optional chapters) as text.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### yb.podcast.prepare_podcast_episode(media, output_dir, , content=None, audio=None, cover_image=None, make_cover_video=False, ken_burns=False, embed_chapters=True, language='English', brand=None, extra_context=None, audio_bitrate='192k')
+### yb.podcast.prepare_podcast_episode(media, output_dir, `*`, content=None, audio=None, cover_image=None, make_cover_video=False, ken_burns=False, embed_chapters=True, language='English', brand=None, extra_context=None, audio_bitrate='192k')
 
 Build a podcast episode bundle from `media` into `output_dir`.
 
@@ -118,7 +118,7 @@ Render chapters as a Podlove Simple Chapters (PSC) XML document.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### yb.podcast.write_id3_chapters(mp3_path, chapters, , duration=None, toc_id='toc')
+### yb.podcast.write_id3_chapters(mp3_path, chapters, `*`, duration=None, toc_id='toc')
 
 Embed ID3v2 chapter frames (`CHAP` + `CTOC`) into an MP3 file.
 

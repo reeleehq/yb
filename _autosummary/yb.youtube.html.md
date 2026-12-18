@@ -80,12 +80,13 @@ Edit an existing video:
 
 ### Exceptions
 
-| [`ConsentRequired`](#yb.youtube.ConsentRequired)                              | Consent is needed and this process cannot obtain it.                                                               |
-|-----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| [`ConsentPending`](#yb.youtube.ConsentPending)(url, \*, redirect_uri[, ...]) | Consent was started, and now waits for the user to paste the redirect back.                                        |
-| [`WrongChannel`](#yb.youtube.WrongChannel)                                 | The token uploads to a different channel than the profile expects.                                                 |
-| [`VisibilityDropWarning`](#yb.youtube.VisibilityDropWarning)                        | [`supersede()`](#yb.youtube.supersede) leaves the re-cut less visible than the original was. |
-| [`PartialPublish`](#yb.youtube.PartialPublish)(result, \*, step, error)      | The video was uploaded, then a later step failed (yb#21).                                                          |
+| [`ConsentRequired`](#yb.youtube.ConsentRequired)                              | Consent is needed and this process cannot obtain it.                                                                                                                             |
+|-----------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`ConsentPending`](#yb.youtube.ConsentPending)(url, \*, redirect_uri[, ...]) | Consent was started, and now waits for the user to paste the redirect back.                                                                                                      |
+| [`WrongChannel`](#yb.youtube.WrongChannel)                                 | The token uploads to a different channel than the profile expects.                                                                                                               |
+| [`VisibilityDropError`](#yb.youtube.VisibilityDropError)                          | [`supersede()`](#yb.youtube.supersede) refused: the re-cut would end up less visible than the original, and `new_privacy` was not given (yb#30, option b). |
+| [`VisibilityDropWarning`](#yb.youtube.VisibilityDropWarning)                        | [`supersede()`](#yb.youtube.supersede) leaves the re-cut less visible than the original was.                                                               |
+| [`PartialPublish`](#yb.youtube.PartialPublish)(result, \*, step, error)      | The video was uploaded, then a later step failed (yb#21).                                                                                                                        |
 
 ### *class* yb.youtube.CaptionTrack(path, language, name='', is_draft=False)
 
@@ -121,7 +122,7 @@ When `True`, uploaded but not published to viewers.
 * **Type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### *exception* yb.youtube.ConsentPending(url, , redirect_uri, profile=None, login_hint=None)
+### *exception* yb.youtube.ConsentPending(url, `*`, redirect_uri, profile=None, login_hint=None)
 
 Bases: [`ConsentRequired`](yb.youtube.auth.html.md#yb.youtube.auth.ConsentRequired)
 
@@ -146,7 +147,7 @@ never arrive, so an automated caller *blocks* rather than failing. That has
 happened — an upload stopped dead mid-script and read as a slow network for
 hours, when the underlying cause was one line of `invalid_grant`.
 
-### *exception* yb.youtube.PartialPublish(result, , step, error)
+### *exception* yb.youtube.PartialPublish(result, `*`, step, error)
 
 Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#RuntimeError)
 
@@ -243,7 +244,7 @@ not to stylised artwork or a visualizer. Left unset when `None`.
 * **Type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### *classmethod* from_content(content, , category_id='28', with_chapters=True, contains_synthetic_media=None)
+#### *classmethod* from_content(content, `*`, category_id='28', with_chapters=True, contains_synthetic_media=None)
 
 Build YouTube metadata from a platform-neutral content bundle.
 
@@ -254,7 +255,7 @@ Embeds the chapters block into the description (when present and
 * **Return type:**
   [`VideoMetadata`](yb.youtube.metadata.html.md#yb.youtube.metadata.VideoMetadata)
 
-#### insert_body(, privacy_status='unlisted')
+#### insert_body(`*`, privacy_status='unlisted')
 
 Build the `videos.insert` body (snippet + status).
 
@@ -267,6 +268,17 @@ Build the snippet for `videos.update` (categoryId is required).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### *exception* yb.youtube.VisibilityDropError
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+[`supersede()`](#yb.youtube.supersede) refused: the re-cut would end up less visible than the
+original, and `new_privacy` was not given (yb#30, option b).
+
+Raised before anything is changed, so the call is safe to re-run with
+`new_privacy=` set (`"public"` to publish the re-cut, or the lower value
+to confirm the drop on purpose).
 
 ### *exception* yb.youtube.VisibilityDropWarning
 
@@ -286,14 +298,14 @@ Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#Runti
 
 The token uploads to a different channel than the profile expects.
 
-### yb.youtube.add_stats(videos, , api_key=None, backend='auto')
+### yb.youtube.add_stats(videos, `*`, api_key=None, backend='auto')
 
 Fill in engagement numbers on search results, in place-ish (returns them).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### yb.youtube.add_to_playlist(video_id, playlist_id, , position=None, service=None, \*\*cred_kwargs)
+### yb.youtube.add_to_playlist(video_id, playlist_id, `*`, position=None, service=None, \*\*cred_kwargs)
 
 Add `video_id` to `playlist_id` (`playlistItems.insert`).
 
@@ -303,7 +315,7 @@ Appended at the end, or inserted at the 0-based `position` when given
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.add_video_to_playlist(video_id, title, , create=True, privacy_status='private', skip_if_present=True, service=None, \*\*cred_kwargs)
+### yb.youtube.add_video_to_playlist(video_id, title, `*`, create=True, privacy_status='private', skip_if_present=True, service=None, \*\*cred_kwargs)
 
 Find-or-create the playlist named `title` and append `video_id`.
 
@@ -319,7 +331,7 @@ playlist is left alone instead of duplicated.
 * **Raises:**
   [**KeyError**](https://docs.python.org/3/builtins/exceptions.html#KeyError) – the playlist is absent and `create=False`.
 
-### yb.youtube.api_available(, api_key=None)
+### yb.youtube.api_available(`*`, api_key=None)
 
 Whether the Data API can actually be called with the key we have.
 
@@ -337,7 +349,7 @@ Return [`current_channel()`](#yb.youtube.current_channel); raise [`WrongChannel`
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.create_playlist(title, , description='', privacy_status='private', service=None, \*\*cred_kwargs)
+### yb.youtube.create_playlist(title, `*`, description='', privacy_status='private', service=None, \*\*cred_kwargs)
 
 Create a playlist and return its id.
 
@@ -371,21 +383,21 @@ The default profile keeps `youtube_token.json`; a named profile gets
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### yb.youtube.delete_caption(caption_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.delete_caption(caption_id, `*`, service=None, \*\*cred_kwargs)
 
 Delete a caption track (`captions.delete`).
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### yb.youtube.download_caption(caption_id, , tfmt='srt', service=None, \*\*cred_kwargs)
+### yb.youtube.download_caption(caption_id, `*`, tfmt='srt', service=None, \*\*cred_kwargs)
 
 Download a caption track’s content (`captions.download`), default SRT.
 
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### yb.youtube.ensure_playlist(title, , create=True, description='', privacy_status='private', service=None, \*\*cred_kwargs)
+### yb.youtube.ensure_playlist(title, `*`, create=True, description='', privacy_status='private', service=None, \*\*cred_kwargs)
 
 Return the id of the playlist titled `title`, creating it if missing.
 
@@ -394,7 +406,7 @@ Returns `None` only when the playlist is absent and `create=False`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### yb.youtube.find_playlist(title, , service=None, \*\*cred_kwargs)
+### yb.youtube.find_playlist(title, `*`, service=None, \*\*cred_kwargs)
 
 Return the id of the caller’s playlist titled `title` (or `None`).
 
@@ -404,7 +416,7 @@ titles, so prefer unique playlist names.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### yb.youtube.finish_paste_consent(authorization_response, , client_secrets_file=None, pending_file=None)
+### yb.youtube.finish_paste_consent(authorization_response, `*`, client_secrets_file=None, pending_file=None)
 
 Complete a consent begun by [`start_paste_consent()`](#yb.youtube.start_paste_consent); return credentials.
 
@@ -412,7 +424,7 @@ Complete a consent begun by [`start_paste_consent()`](#yb.youtube.start_paste_co
 bare `code`. The pending file is removed on success and left in place on
 failure, so a mistyped paste can simply be retried.
 
-### yb.youtube.first_position(video_id, playlist_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.first_position(video_id, playlist_id, `*`, service=None, \*\*cred_kwargs)
 
 The 0-based position of `video_id`’s first occurrence (`None` if absent).
 
@@ -430,7 +442,7 @@ Pure: pass the dict returned by the API. Missing pieces (from a partial
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.get_credentials(, client_secrets_file=None, token_file=None, profile=None, scopes=['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl'], open_browser=True, port=0, timeout_seconds=300.0, interactive=True, consent='local', authorization_response=None, login_hint=None)
+### yb.youtube.get_credentials(`*`, client_secrets_file=None, token_file=None, profile=None, scopes=['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl'], open_browser=True, port=0, timeout_seconds=300.0, interactive=True, consent='local', authorization_response=None, login_hint=None)
 
 Return OAuth user credentials, running the consent flow if needed.
 
@@ -491,49 +503,49 @@ publishing helpers. The few entry points that take none (notably
 `yb.music.publish.publish_folder()`) still work headlessly: call this
 once to mint the token, after which nothing prompts again.
 
-### yb.youtube.get_service(, credentials=None, \*\*cred_kwargs)
+### yb.youtube.get_service(`*`, credentials=None, \*\*cred_kwargs)
 
 Build a YouTube Data API v3 service object.
 
 `cred_kwargs` are forwarded to [`get_credentials()`](#yb.youtube.get_credentials) (`token_file=`,
 `open_browser=`, `port=`, …) unless `credentials` is given.
 
-### yb.youtube.get_video(video_id, , part='snippet,status', service=None, \*\*cred_kwargs)
+### yb.youtube.get_video(video_id, `*`, part='snippet,status', service=None, \*\*cred_kwargs)
 
 Fetch a video resource (raises `KeyError` if not found/visible).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.insert_caption(video_id, path, , language, name='', is_draft=False, service=None, \*\*cred_kwargs)
+### yb.youtube.insert_caption(video_id, path, `*`, language, name='', is_draft=False, service=None, \*\*cred_kwargs)
 
 Insert a new caption track (`captions.insert`).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.is_video_in_playlist(video_id, playlist_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.is_video_in_playlist(video_id, playlist_id, `*`, service=None, \*\*cred_kwargs)
 
 Whether `video_id` is already an item of `playlist_id` (paginated).
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### yb.youtube.list_captions(video_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.list_captions(video_id, `*`, service=None, \*\*cred_kwargs)
 
 List caption tracks on a video (each item’s snippet has language/name/trackKind/status).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### yb.youtube.list_my_playlists(, service=None, \*\*cred_kwargs)
+### yb.youtube.list_my_playlists(`*`, service=None, \*\*cred_kwargs)
 
 Return all playlists owned by the authenticated channel (paginated).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### yb.youtube.playlist_item_ids(video_id, playlist_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.playlist_item_ids(video_id, playlist_id, `*`, service=None, \*\*cred_kwargs)
 
 The `playlistItems` ids holding `video_id` in `playlist_id`.
 
@@ -542,7 +554,7 @@ A list, because a video can sit in one playlist more than once.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### yb.youtube.playlists_containing(video_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.playlists_containing(video_id, `*`, service=None, \*\*cred_kwargs)
 
 Ids of the authenticated channel’s playlists that hold `video_id`.
 
@@ -631,7 +643,7 @@ section; see [`yb.config`](yb.config.html.md#module-yb.config)); `None` uses `$Y
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.rank_by_engagement(videos, , min_views=0, like_weight=1.0, view_weight=1.0)
+### yb.youtube.rank_by_engagement(videos, `*`, min_views=0, like_weight=1.0, view_weight=1.0)
 
 Order videos by a like-rate-and-reach score.
 
@@ -645,7 +657,7 @@ same as bad.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### yb.youtube.remove_from_playlist(video_id, playlist_id, , service=None, \*\*cred_kwargs)
+### yb.youtube.remove_from_playlist(video_id, playlist_id, `*`, service=None, \*\*cred_kwargs)
 
 Remove every occurrence of `video_id` from `playlist_id`.
 
@@ -654,7 +666,7 @@ Returns how many items were removed (0 when it was not there).
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### yb.youtube.render_table(data, , fields=None)
+### yb.youtube.render_table(data, `*`, fields=None)
 
 Render metadata as an ASCII table.
 
@@ -664,7 +676,7 @@ of flat dicts renders one row per video with `fields` as columns.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### yb.youtube.resolve_fields(, group=None, fields=None, available=None)
+### yb.youtube.resolve_fields(`*`, group=None, fields=None, available=None)
 
 Resolve the ordered field list to show.
 
@@ -674,7 +686,7 @@ field. An unknown `group` raises `KeyError` naming the valid options.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### yb.youtube.search_videos(query, , max_results=10, backend='auto', with_stats=False, api_key=None, language=None, region=None, \*\*params)
+### yb.youtube.search_videos(query, `*`, max_results=10, backend='auto', with_stats=False, api_key=None, language=None, region=None, \*\*params)
 
 Search YouTube and return a list of video records.
 
@@ -686,14 +698,14 @@ makes an English video look like a local one.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### yb.youtube.select_fields(flat, , group=None, fields=None)
+### yb.youtube.select_fields(flat, `*`, group=None, fields=None)
 
 Return an ordered subset of `flat` per `fields`/`group`.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.set_chapters(video_id, chapters, , header='Chapters:', service=None, \*\*cred_kwargs)
+### yb.youtube.set_chapters(video_id, chapters, `*`, header='Chapters:', service=None, \*\*cred_kwargs)
 
 Insert/replace a chapters block in the video’s description.
 
@@ -703,14 +715,14 @@ renders interactive chapters when the first timestamp is `0:00`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.set_thumbnail(video_id, image_path, , service=None, \*\*cred_kwargs)
+### yb.youtube.set_thumbnail(video_id, image_path, `*`, service=None, \*\*cred_kwargs)
 
 Set a custom thumbnail (`thumbnails.set`).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.start_paste_consent(, client_secrets_file=None, scopes=['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl'], port=8080, pending_file=None, reuse_pending=True, login_hint=None)
+### yb.youtube.start_paste_consent(`*`, client_secrets_file=None, scopes=['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.force-ssl'], port=8080, pending_file=None, reuse_pending=True, login_hint=None)
 
 Begin paste-back consent and return the URL to open.
 
@@ -724,7 +736,7 @@ not given by whichever account the browser happens to be signed in as.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### yb.youtube.supersede(old_id, new_id, , old_privacy='private', new_privacy=None, move_playlists=True, service=None, \*\*cred_kwargs)
+### yb.youtube.supersede(old_id, new_id, `*`, old_privacy='private', new_privacy=None, move_playlists=True, service=None, \*\*cred_kwargs)
 
 Retire an upload that `new_id` replaces (yb#19).
 
@@ -744,10 +756,12 @@ puts the new one where the old one was and takes the old one out of view:
 
 The new video keeps its own privacy unless `new_privacy` is given, and an
 upload is `unlisted` by default: so the re-cut of a public video is NOT
-made public for you. When the result is less visible than the old video
-was (a public original, an unlisted re-cut), a [`VisibilityDropWarning`](#yb.youtube.VisibilityDropWarning)
-is emitted before anything changes; pass `new_privacy="public"` to publish
-the re-cut, or turn the warning into an error to refuse such calls.
+made public for you. When the result would be less visible than the old
+video was (a public original, an unlisted re-cut) and `new_privacy` is not
+given, the call is refused with [`VisibilityDropError`](#yb.youtube.VisibilityDropError) before anything
+changes; pass `new_privacy="public"` to publish the re-cut, or the lower
+value to confirm the drop. An explicit drop, or a re-cut scheduled to publish
+later, only emits a [`VisibilityDropWarning`](#yb.youtube.VisibilityDropWarning).
 
 Captions and thumbnails are not copied: upload them with the new video
 ([`yb.youtube.publish_video()`](#yb.youtube.publish_video)). Safe to re-run: every step checks
@@ -761,28 +775,28 @@ write (insert, delete, update) is 50 units.
   where `playlists` lists `{"playlist_id", "added_new", "position",
   "removed_old"}`.
 
-### yb.youtube.thumbnail_url(video_id, , quality='mqdefault')
+### yb.youtube.thumbnail_url(video_id, `*`, quality='mqdefault')
 
 Thumbnail URL for a video. Always available, no API call, no key.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### yb.youtube.update_caption(caption_id, path, , is_draft=None, service=None, \*\*cred_kwargs)
+### yb.youtube.update_caption(caption_id, path, `*`, is_draft=None, service=None, \*\*cred_kwargs)
 
 Replace the content of an existing caption track (`captions.update`).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.update_video(video_id, snippet, , service=None, \*\*cred_kwargs)
+### yb.youtube.update_video(video_id, snippet, `*`, service=None, \*\*cred_kwargs)
 
 Update a video’s snippet (`videos.update`). `categoryId` is required.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.update_video_fields(video_id, , title=None, description=None, tags=None, category_id=None, default_language=None, default_audio_language=None, service=None, \*\*cred_kwargs)
+### yb.youtube.update_video_fields(video_id, `*`, title=None, description=None, tags=None, category_id=None, default_language=None, default_audio_language=None, service=None, \*\*cred_kwargs)
 
 Patch selected snippet fields, preserving the rest.
 
@@ -792,7 +806,7 @@ Fetches the current snippet, overlays the provided fields, and updates.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.update_video_status(video_id, , privacy_status=None, contains_synthetic_media=None, keep_schedule=False, service=None, \*\*cred_kwargs)
+### yb.youtube.update_video_status(video_id, `*`, privacy_status=None, contains_synthetic_media=None, keep_schedule=False, service=None, \*\*cred_kwargs)
 
 Change a video’s privacy (or synthetic-media flag), keeping the rest.
 
@@ -810,7 +824,7 @@ that time, and a past `publishAt` read back is refused by the API. Pass
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.upload_video(video_path, body, , service=None, chunksize=8388608, progress=True, \*\*cred_kwargs)
+### yb.youtube.upload_video(video_path, body, `*`, service=None, chunksize=8388608, progress=True, \*\*cred_kwargs)
 
 Resumably upload a video with the given `videos.insert` `body`.
 
@@ -819,7 +833,7 @@ Returns the created video resource (includes `id`).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.upsert_caption(video_id, track, , language=None, name='', is_draft=False, replace=True, service=None, \*\*cred_kwargs)
+### yb.youtube.upsert_caption(video_id, track, `*`, language=None, name='', is_draft=False, replace=True, service=None, \*\*cred_kwargs)
 
 Insert a caption track, or update the existing same-language one.
 
@@ -833,7 +847,7 @@ Insert a caption track, or update the existing same-language one.
 * **Returns:**
   The inserted/updated caption resource.
 
-### yb.youtube.video_metadata(video_id, , group=None, fields=None, part='snippet,statistics,contentDetails,status', as_table=False, service=None, \*\*cred_kwargs)
+### yb.youtube.video_metadata(video_id, `*`, group=None, fields=None, part='snippet,statistics,contentDetails,status', as_table=False, service=None, \*\*cred_kwargs)
 
 Fetch a video’s live metadata & engagement numbers.
 

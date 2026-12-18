@@ -20,8 +20,20 @@ tags, languages, and chapter blocks in the description).
 
 ### Exceptions
 
-| [`VisibilityDropWarning`](#yb.youtube.api.VisibilityDropWarning)   | [`supersede()`](#yb.youtube.api.supersede) leaves the re-cut less visible than the original was.   |
-|--------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| [`VisibilityDropError`](#yb.youtube.api.VisibilityDropError)   | [`supersede()`](#yb.youtube.api.supersede) refused: the re-cut would end up less visible than the original, and `new_privacy` was not given (yb#30, option b).   |
+|------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`VisibilityDropWarning`](#yb.youtube.api.VisibilityDropWarning) | [`supersede()`](#yb.youtube.api.supersede) leaves the re-cut less visible than the original was.                                                                 |
+
+### *exception* yb.youtube.api.VisibilityDropError
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+[`supersede()`](#yb.youtube.api.supersede) refused: the re-cut would end up less visible than the
+original, and `new_privacy` was not given (yb#30, option b).
+
+Raised before anything is changed, so the call is safe to re-run with
+`new_privacy=` set (`"public"` to publish the re-cut, or the lower value
+to confirm the drop on purpose).
 
 ### *exception* yb.youtube.api.VisibilityDropWarning
 
@@ -35,14 +47,14 @@ Emitted before anything is changed, so escalating it refuses the call:
 warnings.simplefilter("error", VisibilityDropWarning)
 ```
 
-### yb.youtube.api.get_video(video_id, , part='snippet,status', service=None, \*\*cred_kwargs)
+### yb.youtube.api.get_video(video_id, `*`, part='snippet,status', service=None, \*\*cred_kwargs)
 
 Fetch a video resource (raises `KeyError` if not found/visible).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.api.set_chapters(video_id, chapters, , header='Chapters:', service=None, \*\*cred_kwargs)
+### yb.youtube.api.set_chapters(video_id, chapters, `*`, header='Chapters:', service=None, \*\*cred_kwargs)
 
 Insert/replace a chapters block in the video’s description.
 
@@ -52,14 +64,14 @@ renders interactive chapters when the first timestamp is `0:00`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.api.set_thumbnail(video_id, image_path, , service=None, \*\*cred_kwargs)
+### yb.youtube.api.set_thumbnail(video_id, image_path, `*`, service=None, \*\*cred_kwargs)
 
 Set a custom thumbnail (`thumbnails.set`).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.api.supersede(old_id, new_id, , old_privacy='private', new_privacy=None, move_playlists=True, service=None, \*\*cred_kwargs)
+### yb.youtube.api.supersede(old_id, new_id, `*`, old_privacy='private', new_privacy=None, move_playlists=True, service=None, \*\*cred_kwargs)
 
 Retire an upload that `new_id` replaces (yb#19).
 
@@ -79,10 +91,12 @@ puts the new one where the old one was and takes the old one out of view:
 
 The new video keeps its own privacy unless `new_privacy` is given, and an
 upload is `unlisted` by default: so the re-cut of a public video is NOT
-made public for you. When the result is less visible than the old video
-was (a public original, an unlisted re-cut), a [`VisibilityDropWarning`](#yb.youtube.api.VisibilityDropWarning)
-is emitted before anything changes; pass `new_privacy="public"` to publish
-the re-cut, or turn the warning into an error to refuse such calls.
+made public for you. When the result would be less visible than the old
+video was (a public original, an unlisted re-cut) and `new_privacy` is not
+given, the call is refused with [`VisibilityDropError`](#yb.youtube.api.VisibilityDropError) before anything
+changes; pass `new_privacy="public"` to publish the re-cut, or the lower
+value to confirm the drop. An explicit drop, or a re-cut scheduled to publish
+later, only emits a [`VisibilityDropWarning`](#yb.youtube.api.VisibilityDropWarning).
 
 Captions and thumbnails are not copied: upload them with the new video
 ([`yb.youtube.publish_video()`](yb.youtube.html.md#yb.youtube.publish_video)). Safe to re-run: every step checks
@@ -96,14 +110,14 @@ write (insert, delete, update) is 50 units.
   where `playlists` lists `{"playlist_id", "added_new", "position",
   "removed_old"}`.
 
-### yb.youtube.api.update_video(video_id, snippet, , service=None, \*\*cred_kwargs)
+### yb.youtube.api.update_video(video_id, snippet, `*`, service=None, \*\*cred_kwargs)
 
 Update a video’s snippet (`videos.update`). `categoryId` is required.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.api.update_video_fields(video_id, , title=None, description=None, tags=None, category_id=None, default_language=None, default_audio_language=None, service=None, \*\*cred_kwargs)
+### yb.youtube.api.update_video_fields(video_id, `*`, title=None, description=None, tags=None, category_id=None, default_language=None, default_audio_language=None, service=None, \*\*cred_kwargs)
 
 Patch selected snippet fields, preserving the rest.
 
@@ -113,7 +127,7 @@ Fetches the current snippet, overlays the provided fields, and updates.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.api.update_video_status(video_id, , privacy_status=None, contains_synthetic_media=None, keep_schedule=False, service=None, \*\*cred_kwargs)
+### yb.youtube.api.update_video_status(video_id, `*`, privacy_status=None, contains_synthetic_media=None, keep_schedule=False, service=None, \*\*cred_kwargs)
 
 Change a video’s privacy (or synthetic-media flag), keeping the rest.
 
@@ -131,7 +145,7 @@ that time, and a past `publishAt` read back is refused by the API. Pass
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.youtube.api.upload_video(video_path, body, , service=None, chunksize=8388608, progress=True, \*\*cred_kwargs)
+### yb.youtube.api.upload_video(video_path, body, `*`, service=None, chunksize=8388608, progress=True, \*\*cred_kwargs)
 
 Resumably upload a video with the given `videos.insert` `body`.
 

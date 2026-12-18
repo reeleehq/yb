@@ -123,7 +123,7 @@ text format both YouTube descriptions and podcast show notes accept.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### yb.content.generate_metadata(transcript, , language='English', brand=None, extra_context=None, model=None)
+### yb.content.generate_metadata(transcript, `*`, language='English', brand=None, extra_context=None, model=None)
 
 Generate platform-neutral title/description/keywords from a transcript.
 
@@ -135,7 +135,7 @@ LLM-backed via `aix`. Pass a ready [`ContentMetadata`](#yb.content.ContentMetada
 * **Return type:**
   [`ContentMetadata`](#yb.content.ContentMetadata)
 
-### yb.content.prepare_content(media, , language='English', language_code=None, audio_language_code=None, brand=None, extra_context=None, transcript=None, with_chapters=True, with_thumbnail=False, thumbnail_text=None, metadata=None, model=None, transcribe_kwargs=None, chapters_kwargs=None)
+### yb.content.prepare_content(media, `*`, language='English', language_code=None, audio_language_code=None, brand=None, extra_context=None, transcript=None, with_chapters=True, with_thumbnail=False, thumbnail_text=None, metadata=None, model=None, transcribe_kwargs=None, chapters_kwargs=None)
 
 Build a [`PublicationContent`](#yb.content.PublicationContent) for `media` (destination-agnostic).
 

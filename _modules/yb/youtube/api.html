@@ -407,6 +407,19 @@
 
 
 
+<div class="viewcode-block" id="VisibilityDropError">
+<a class="viewcode-back" href="../../../_autosummary/yb.youtube.api.html#yb.VisibilityDropError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">VisibilityDropError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">""":func:`supersede` refused: the re-cut would end up less visible than the</span>
+<span class="sd">    original, and ``new_privacy`` was not given (yb#30, option b).</span>
+
+<span class="sd">    Raised before anything is changed, so the call is safe to re-run with</span>
+<span class="sd">    ``new_privacy=`` set (``"public"`` to publish the re-cut, or the lower value</span>
+<span class="sd">    to confirm the drop on purpose).</span>
+<span class="sd">    """</span></div>
+
+
+
 <div class="viewcode-block" id="VisibilityDropWarning">
 <a class="viewcode-back" href="../../../_autosummary/yb.youtube.api.html#yb.VisibilityDropWarning">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">VisibilityDropWarning</span><span class="p">(</span><span class="ne">UserWarning</span><span class="p">):</span>
@@ -506,10 +519,12 @@
 
 <span class="sd">    The new video keeps its own privacy unless ``new_privacy`` is given, and an</span>
 <span class="sd">    upload is ``unlisted`` by default: so the re-cut of a public video is NOT</span>
-<span class="sd">    made public for you. When the result is less visible than the old video</span>
-<span class="sd">    was (a public original, an unlisted re-cut), a :class:`VisibilityDropWarning`</span>
-<span class="sd">    is emitted before anything changes; pass ``new_privacy="public"`` to publish</span>
-<span class="sd">    the re-cut, or turn the warning into an error to refuse such calls.</span>
+<span class="sd">    made public for you. When the result would be less visible than the old</span>
+<span class="sd">    video was (a public original, an unlisted re-cut) and ``new_privacy`` is not</span>
+<span class="sd">    given, the call is refused with :class:`VisibilityDropError` before anything</span>
+<span class="sd">    changes; pass ``new_privacy="public"`` to publish the re-cut, or the lower</span>
+<span class="sd">    value to confirm the drop. An explicit drop, or a re-cut scheduled to publish</span>
+<span class="sd">    later, only emits a :class:`VisibilityDropWarning`.</span>
 
 <span class="sd">    Captions and thumbnails are not copied: upload them with the new video</span>
 <span class="sd">    (:func:`yb.youtube.publish_video`). Safe to re-run: every step checks</span>
@@ -599,13 +614,16 @@
         <span class="k">return</span>
     <span class="n">scheduled</span> <span class="o">=</span> <span class="n">new_status</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"publishAt"</span><span class="p">)</span> <span class="k">if</span> <span class="n">new_privacy</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
     <span class="n">when</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">", scheduled to publish at </span><span class="si">{</span><span class="n">scheduled</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">scheduled</span> <span class="k">else</span> <span class="s2">""</span>
-    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
         <span class="sa">f</span><span class="s2">"supersede: </span><span class="si">{</span><span class="n">old_id</span><span class="si">}</span><span class="s2"> is </span><span class="si">{</span><span class="n">before</span><span class="si">}</span><span class="s2"> and will become </span><span class="si">{</span><span class="n">old_privacy</span><span class="si">}</span><span class="s2">, while "</span>
         <span class="sa">f</span><span class="s2">"its replacement </span><span class="si">{</span><span class="n">new_id</span><span class="si">}</span><span class="s2"> stays </span><span class="si">{</span><span class="n">new_after</span><span class="si">}{</span><span class="n">when</span><span class="si">}</span><span class="s2">. Pass "</span>
-        <span class="sa">f</span><span class="s2">"new_privacy=</span><span class="si">{</span><span class="n">before</span><span class="si">!r}</span><span class="s2"> to give the re-cut the original's visibility."</span><span class="p">,</span>
-        <span class="n">VisibilityDropWarning</span><span class="p">,</span>
-        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"new_privacy=</span><span class="si">{</span><span class="n">before</span><span class="si">!r}</span><span class="s2"> to give the re-cut the original's visibility."</span>
     <span class="p">)</span>
+    <span class="k">if</span> <span class="n">new_privacy</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">scheduled</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">VisibilityDropError</span><span class="p">(</span>
+            <span class="n">message</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">" Pass new_privacy=</span><span class="si">{</span><span class="n">new_after</span><span class="si">!r}</span><span class="s2"> to confirm the drop."</span>
+        <span class="p">)</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">VisibilityDropWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_manual_sort_required</span><span class="p">(</span><span class="n">error</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -714,7 +732,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=e6adf981"></script>
+</div><script src="../../../_static/documentation_options.js?v=0e8eb831"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

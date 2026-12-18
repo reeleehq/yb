@@ -23,7 +23,7 @@ Two entry points:
 | [`PartialPublish`](#yb.youtube.publish.PartialPublish)(result, \*, step, error)   | The video was uploaded, then a later step failed (yb#21).   |
 |--------------------------------------------------------------------------------------------|-------------------------------------------------------------|
 
-### *exception* yb.youtube.publish.PartialPublish(result, , step, error)
+### *exception* yb.youtube.publish.PartialPublish(result, `*`, step, error)
 
 Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#RuntimeError)
 

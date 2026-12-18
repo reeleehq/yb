@@ -65,7 +65,7 @@ Bases: [`SearchHit`](yb.download.youtube.html.md#yb.download.youtube.SearchHit)
 
 A [`SearchHit`](yb.download.youtube.html.md#yb.download.youtube.SearchHit) with the `license` its full info declares.
 
-### yb.download.licenses.with_licenses(hits, , matching='creative commons', on_error='skip', info_for=None, extra_opts=None, cookies_file=None)
+### yb.download.licenses.with_licenses(hits, `*`, matching='creative commons', on_error='skip', info_for=None, extra_opts=None, cookies_file=None)
 
 The `hits` whose full info declares a licence matching `matching`, in order.
 

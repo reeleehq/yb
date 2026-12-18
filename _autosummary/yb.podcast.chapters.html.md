@@ -24,7 +24,7 @@ Render chapters as a Podlove Simple Chapters (PSC) XML document.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### yb.podcast.chapters.write_id3_chapters(mp3_path, chapters, , duration=None, toc_id='toc')
+### yb.podcast.chapters.write_id3_chapters(mp3_path, chapters, `*`, duration=None, toc_id='toc')
 
 Embed ID3v2 chapter frames (`CHAP` + `CTOC`) into an MP3 file.
 

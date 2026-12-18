@@ -56,7 +56,7 @@ Bitrate applied to lossy targets when the caller doesn’t specify one.
 
 Formats that store samples losslessly — a target bitrate is meaningless there.
 
-### yb.audio_convert.convert_audio(src, audio_format, , output=None, bitrate=None, overwrite=True, extra_ffmpeg_args=())
+### yb.audio_convert.convert_audio(src, audio_format, `*`, output=None, bitrate=None, overwrite=True, extra_ffmpeg_args=())
 
 Convert `src` to `audio_format`, returning the resulting path.
 

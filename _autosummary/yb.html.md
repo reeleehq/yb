@@ -191,7 +191,7 @@ Build a config from a mapping, ignoring unknown keys; `null` = the default.
 * **Return type:**
   [`YbConfig`](yb.config.html.md#yb.config.YbConfig)
 
-### yb.add_video_to_playlist(video_id, title, , create=True, privacy_status='private', skip_if_present=True, service=None, \*\*cred_kwargs)
+### yb.add_video_to_playlist(video_id, title, `*`, create=True, privacy_status='private', skip_if_present=True, service=None, \*\*cred_kwargs)
 
 Find-or-create the playlist named `title` and append `video_id`.
 
@@ -214,7 +214,7 @@ Config file location (in `config_dir()`).
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### yb.download_youtube_audio(url, , download_dir=None, audio_format=None, bitrate=None, keep_original=False, on_error='raise', fmt='bestaudio/best', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn')
+### yb.download_youtube_audio(url, `*`, download_dir=None, audio_format=None, bitrate=None, keep_original=False, on_error='raise', fmt='bestaudio/best', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn')
 
 Download only a video’s audio (no video stream).
 
@@ -289,7 +289,7 @@ Pass `audio_format` to get a specific format instead:
   * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If `on_error` is not `"raise"` or `"warn"`.
   * [**AudioConversionError**](yb.audio_convert.html.md#yb.audio_convert.AudioConversionError) – If conversion fails and `on_error="raise"`.
 
-### yb.download_youtube_video(url, , download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn', on_media_refused='raise')
+### yb.download_youtube_video(url, `*`, download_dir=None, fmt='bestvideo+bestaudio/best', merge_to='mp4', filename_template='%(title)s (%(id)s).%(ext)s', write_info_json=False, write_thumbnail=False, write_description=False, write_subtitles=False, write_auto_subtitles=False, subtitle_langs=('en',), quiet=True, extra_opts=None, start=None, end=None, precise_cuts=False, cookies_file=None, pace=None, on_subtitle_error='warn', on_media_refused='raise')
 
 Download a YouTube video to `download_dir` (default `~/Downloads`).
 
@@ -386,7 +386,7 @@ text format both YouTube descriptions and podcast show notes accept.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### yb.generate_metadata(transcript, , language='English', brand=None, extra_context=None, model=None)
+### yb.generate_metadata(transcript, `*`, language='English', brand=None, extra_context=None, model=None)
 
 Generate platform-neutral title/description/keywords from a transcript.
 
@@ -398,7 +398,7 @@ LLM-backed via `aix`. Pass a ready [`ContentMetadata`](#yb.ContentMetadata) to
 * **Return type:**
   [`ContentMetadata`](yb.content.html.md#yb.content.ContentMetadata)
 
-### yb.load_config(config_file=None, , profile=None, \*\*overrides)
+### yb.load_config(config_file=None, `*`, profile=None, \*\*overrides)
 
 Load publishing defaults from `config_file` (or the default location).
 
@@ -431,7 +431,7 @@ section; see [`yb.config`](yb.config.html.md#module-yb.config)); `None` uses `$Y
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.prepare_content(media, , language='English', language_code=None, audio_language_code=None, brand=None, extra_context=None, transcript=None, with_chapters=True, with_thumbnail=False, thumbnail_text=None, metadata=None, model=None, transcribe_kwargs=None, chapters_kwargs=None)
+### yb.prepare_content(media, `*`, language='English', language_code=None, audio_language_code=None, brand=None, extra_context=None, transcript=None, with_chapters=True, with_thumbnail=False, thumbnail_text=None, metadata=None, model=None, transcribe_kwargs=None, chapters_kwargs=None)
 
 Build a [`PublicationContent`](#yb.PublicationContent) for `media` (destination-agnostic).
 
@@ -460,7 +460,7 @@ instead of recomputed.
 * **Returns:**
   A populated [`PublicationContent`](#yb.PublicationContent).
 
-### yb.prepare_podcast_episode(media, output_dir, , content=None, audio=None, cover_image=None, make_cover_video=False, ken_burns=False, embed_chapters=True, language='English', brand=None, extra_context=None, audio_bitrate='192k')
+### yb.prepare_podcast_episode(media, output_dir, `*`, content=None, audio=None, cover_image=None, make_cover_video=False, ken_burns=False, embed_chapters=True, language='English', brand=None, extra_context=None, audio_bitrate='192k')
 
 Build a podcast episode bundle from `media` into `output_dir`.
 
@@ -531,7 +531,7 @@ top-level config keys and `youtube_token.json`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### yb.set_chapters(video_id, chapters, , header='Chapters:', service=None, \*\*cred_kwargs)
+### yb.set_chapters(video_id, chapters, `*`, header='Chapters:', service=None, \*\*cred_kwargs)
 
 Insert/replace a chapters block in the video’s description.
 
@@ -541,7 +541,7 @@ renders interactive chapters when the first timestamp is `0:00`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.update_video_fields(video_id, , title=None, description=None, tags=None, category_id=None, default_language=None, default_audio_language=None, service=None, \*\*cred_kwargs)
+### yb.update_video_fields(video_id, `*`, title=None, description=None, tags=None, category_id=None, default_language=None, default_audio_language=None, service=None, \*\*cred_kwargs)
 
 Patch selected snippet fields, preserving the rest.
 
@@ -551,7 +551,7 @@ Fetches the current snippet, overlays the provided fields, and updates.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### yb.upsert_caption(video_id, track, , language=None, name='', is_draft=False, replace=True, service=None, \*\*cred_kwargs)
+### yb.upsert_caption(video_id, track, `*`, language=None, name='', is_draft=False, replace=True, service=None, \*\*cred_kwargs)
 
 Insert a caption track, or update the existing same-language one.
 
@@ -565,7 +565,7 @@ Insert a caption track, or update the existing same-language one.
 * **Returns:**
   The inserted/updated caption resource.
 
-### yb.with_licenses(hits, , matching='creative commons', on_error='skip', info_for=None, extra_opts=None, cookies_file=None)
+### yb.with_licenses(hits, `*`, matching='creative commons', on_error='skip', info_for=None, extra_opts=None, cookies_file=None)
 
 The `hits` whose full info declares a licence matching `matching`, in order.
 
@@ -584,7 +584,7 @@ licence reads as none) never matches.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`LicensedHit`](yb.download.licenses.html.md#yb.download.licenses.LicensedHit)]
 
-### yb.youtube_video_info(url, , extra_opts=None, cookies_file=None)
+### yb.youtube_video_info(url, `*`, extra_opts=None, cookies_file=None)
 
 Fetch a video’s metadata without downloading it.
 

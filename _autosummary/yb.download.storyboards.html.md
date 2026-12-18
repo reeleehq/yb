@@ -107,7 +107,7 @@ The storyboard formats in a yt-dlp info dict, largest first.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### yb.download.storyboards.youtube_storyboard(url, , format_id='sb0', extra_opts=None, cookies_file=None, ydl_cls=None)
+### yb.download.storyboards.youtube_storyboard(url, `*`, format_id='sb0', extra_opts=None, cookies_file=None, ydl_cls=None)
 
 Fetch a video’s storyboard (metadata plus its sprite sheets; no video).
 

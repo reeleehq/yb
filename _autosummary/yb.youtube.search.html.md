@@ -66,14 +66,14 @@ Thumbnail sizes YouTube serves for every video without an API call.
 
 Where a video lives, and the thumbnail YouTube always serves for it.
 
-### yb.youtube.search.add_stats(videos, , api_key=None, backend='auto')
+### yb.youtube.search.add_stats(videos, `*`, api_key=None, backend='auto')
 
 Fill in engagement numbers on search results, in place-ish (returns them).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### yb.youtube.search.api_available(, api_key=None)
+### yb.youtube.search.api_available(`*`, api_key=None)
 
 Whether the Data API can actually be called with the key we have.
 
@@ -84,7 +84,7 @@ anything visible up front.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### yb.youtube.search.rank_by_engagement(videos, , min_views=0, like_weight=1.0, view_weight=1.0)
+### yb.youtube.search.rank_by_engagement(videos, `*`, min_views=0, like_weight=1.0, view_weight=1.0)
 
 Order videos by a like-rate-and-reach score.
 
@@ -98,7 +98,7 @@ same as bad.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### yb.youtube.search.search_videos(query, , max_results=10, backend='auto', with_stats=False, api_key=None, language=None, region=None, \*\*params)
+### yb.youtube.search.search_videos(query, `*`, max_results=10, backend='auto', with_stats=False, api_key=None, language=None, region=None, \*\*params)
 
 Search YouTube and return a list of video records.
 
@@ -110,7 +110,7 @@ makes an English video look like a local one.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### yb.youtube.search.thumbnail_url(video_id, , quality='mqdefault')
+### yb.youtube.search.thumbnail_url(video_id, `*`, quality='mqdefault')
 
 Thumbnail URL for a video. Always available, no API call, no key.
 

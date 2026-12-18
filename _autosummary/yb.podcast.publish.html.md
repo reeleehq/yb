@@ -24,7 +24,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Paths to the generated episode assets.
 
-### yb.podcast.publish.prepare_podcast_episode(media, output_dir, , content=None, audio=None, cover_image=None, make_cover_video=False, ken_burns=False, embed_chapters=True, language='English', brand=None, extra_context=None, audio_bitrate='192k')
+### yb.podcast.publish.prepare_podcast_episode(media, output_dir, `*`, content=None, audio=None, cover_image=None, make_cover_video=False, ken_burns=False, embed_chapters=True, language='English', brand=None, extra_context=None, audio_bitrate='192k')
 
 Build a podcast episode bundle from `media` into `output_dir`.
 
