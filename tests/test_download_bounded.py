@@ -306,7 +306,12 @@ def test_pinned_opts_are_single_bounded_nonlive_mp3(fakes, tmp_path):
     assert opts["postprocessors"][0]["preferredcodec"] == "mp3"
     # the conversion is bounded too: output bytes, CPU time, local files only
     conv = opts["postprocessor_args"]
-    assert conv["extractaudio+ffmpeg_i"] == ["-protocol_whitelist", "file"]
+    assert conv["extractaudio+ffmpeg_i"] == [
+        "-protocol_whitelist",
+        "file",
+        "-format_whitelist",
+        bounded.MEDIA_FORMATS,
+    ]
     out = conv["extractaudio+ffmpeg_o"]
     assert (
         out[out.index("-fs") + 1] == "100"
@@ -430,6 +435,14 @@ def test_a_small_source_that_decodes_to_a_huge_mp3_is_cut_at_max_bytes(tmp_path)
     assert seen_sizes and max(seen_sizes) < 3_000_000, seen_sizes
 
 
+#: Playlists served as if they were audio files, by path.
+_PLAYLISTS = {
+    "/hls.mp3": b"ID3\x04\x00\x00\x00\x00\x00\x00#EXTM3U\n#EXTINF:2,\na.mp3\n",
+    "/concat.mp3": b"ffconcat version 1.0\nfile a.mp3\n",
+    "/dash.mp3": b'<MPD profiles="urn:mpeg:DASH:profile:full:2011"/>',
+}
+
+
 class _Hostile(http.server.BaseHTTPRequestHandler):
     """A page embedding a loopback media URL, a redirect into it, endless streams."""
 
@@ -471,6 +484,8 @@ class _Hostile(http.server.BaseHTTPRequestHandler):
                         threading.Event().wait(0.1)
             except OSError:
                 pass  # the client hung up, as it should
+        elif self.path in _PLAYLISTS:
+            self._send(_PLAYLISTS[self.path], "audio/mpeg")
         elif self.path == "/secret.mp3":
             self._send(b"\xff" * 100, "audio/mpeg")
         else:
@@ -519,6 +534,35 @@ def test_real_ytdlp_stops_a_trickle_at_the_deadline(hostile, tmp_path):
             hostile + "/slow.mp3", download_dir=tmp_path, timeout_s=0.5
         )
     assert leftovers(tmp_path) == []
+
+
+@pytest.mark.parametrize("path", sorted(_PLAYLISTS))
+def test_real_ytdlp_takes_a_recording_not_a_playlist(hostile, tmp_path, path):
+    """Whatever name and type it is served under, and before any conversion."""
+    with pytest.raises(AudioSourceError, match="is a playlist"):
+        download_audio_bounded(hostile + path, download_dir=tmp_path)
+    assert leftovers(tmp_path) == []
+
+
+def test_the_conversion_opens_recordings_only(tmp_path):
+    import shutil
+    import subprocess
+
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg is not installed")
+    tone = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=duration=1"]
+    subprocess.run([*tone, str(tmp_path / "a.mp3")], check=True)
+    (tmp_path / "list.m3u8").write_text(
+        "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:1,\na.mp3\n#EXT-X-ENDLIST\n"
+    )
+    args = bounded._conversion_args(10**6, deadline=0.0)["extractaudio+ffmpeg_i"]
+
+    def opens(name):
+        cmd = ["ffmpeg", "-v", "error", *args, "-i", str(tmp_path / name)]
+        out = str(tmp_path / f"{name}.wav")
+        return subprocess.run([*cmd, out], capture_output=True).returncode == 0
+
+    assert opens("a.mp3") and not opens("list.m3u8")
 
 
 def test_real_ytdlp_unsupported_page_is_an_audio_source_error(hostile, tmp_path):

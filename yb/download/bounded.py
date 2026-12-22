@@ -24,6 +24,7 @@ import shutil
 import socket
 import tempfile
 import math
+import re
 import time
 import urllib.parse
 from collections.abc import Callable, Iterator, Mapping
@@ -58,6 +59,20 @@ DEFAULT_TIMEOUT_S = 10 * 60
 #: Others (rtmp, rtsp, ffmpeg-only ``m3u8``, ...) are handed to an external
 #: program that the guard cannot see, so their formats are never selected.
 GUARDED_PROTOCOLS = ("https", "http", "m3u8_native", "http_dash_segments")
+
+#: ffmpeg's names of the formats a recording comes in: containers of sound or video.
+MEDIA_FORMATS = (
+    "aac,ac3,aiff,amr,amrnb,amrwb,ape,asf,au,avi,caf,dsf,dts,eac3,flac,flv,matroska,"
+    "mov,mp3,mpc,mpc8,mpeg,mpegts,ogg,tta,voc,w64,wav,webm,wv"
+)
+
+#: How much of a file is looked at: twice what ffmpeg reads to name its format.
+_PROBED_BYTES = 2 << 20
+
+#: What marks a playlist or manifest (HLS, ffmpeg's concat script, DASH), in any case.
+_PLAYLIST_MARK = re.compile(
+    rb"#EXTM3U|ffconcat version|dash:profile|profile:dash", re.IGNORECASE
+)
 
 #: Output codec and quality handed to yt-dlp's audio extractor.
 AUDIO_CODEC = "mp3"
@@ -192,11 +207,17 @@ def _conversion_args(max_bytes: int, deadline: float) -> dict[str, list[str]]:
     stops writing past ``max_bytes`` (``-fs``: the file ends just over the cap, which
     the size check then refuses), stops after the time left to the call in CPU
     seconds (``-timelimit``), and reads local files only (``-protocol_whitelist``:
-    a downloaded playlist must not make ffmpeg fetch its segments).
+    a downloaded playlist must not make ffmpeg fetch its segments) of the
+    :data:`MEDIA_FORMATS`.
     """
     seconds_left = max(1, math.ceil(deadline - time.monotonic()))
     return {
-        "extractaudio+ffmpeg_i": ["-protocol_whitelist", "file"],
+        "extractaudio+ffmpeg_i": [
+            "-protocol_whitelist",
+            "file",
+            "-format_whitelist",
+            MEDIA_FORMATS,
+        ],
         "extractaudio+ffmpeg_o": [
             "-fs",
             str(max_bytes),
@@ -218,7 +239,10 @@ def _pinned_opts(work: Path, *, max_bytes: int, deadline: float) -> dict[str, An
         # with a ~350-character signature: cap the name, not the caller's problem.
         "trim_file_name": MAX_FILENAME_CHARS,
         "max_filesize": max_bytes,  # yt-dlp skips/aborts formats of known size
-        "progress_hooks": [_byte_and_time_cap(max_bytes, deadline)],
+        "progress_hooks": [
+            _byte_and_time_cap(max_bytes, deadline),
+            _refuse_playlist_file,
+        ],
         # HLS the native downloader cannot handle is delegated to ffmpeg, which
         # fetches segments itself, unguarded: let it read local files only.
         "external_downloader_args": {"ffmpeg_i": ["-protocol_whitelist", "file"]},
@@ -256,6 +280,18 @@ def _byte_and_time_cap(max_bytes: int, deadline: float) -> Callable[[dict], None
         _check_deadline(deadline)
 
     return hook
+
+
+def _refuse_playlist_file(status: dict) -> None:
+    """A yt-dlp progress hook: a finished download is a recording, not a playlist.
+
+    It runs before any of yt-dlp's own ffprobe and ffmpeg steps read the file.
+    """
+    if status.get("status") != "finished" or not status.get("filename"):
+        return
+    with open(status["filename"], "rb") as f:
+        if _PLAYLIST_MARK.search(f.read(_PROBED_BYTES)):
+            raise AudioSourceError("the link is a playlist, not a recording")
 
 
 def _guard_requests(ydl: Any, validate: TargetValidator, deadline: float) -> None:
