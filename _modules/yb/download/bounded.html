@@ -302,6 +302,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">urllib.parse</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span>
@@ -336,6 +337,22 @@
 <span class="c1">#: Others (rtmp, rtsp, ffmpeg-only ``m3u8``, ...) are handed to an external</span>
 <span class="c1">#: program that the guard cannot see, so their formats are never selected.</span>
 <span class="n">GUARDED_PROTOCOLS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"https"</span><span class="p">,</span> <span class="s2">"http"</span><span class="p">,</span> <span class="s2">"m3u8_native"</span><span class="p">,</span> <span class="s2">"http_dash_segments"</span><span class="p">)</span>
+
+<span class="c1">#: ffmpeg's names of the formats a recording comes in: containers of sound or video.</span>
+<span class="c1">#: The same list as ``braidio.media_input.MEDIA_FORMATS``: change both.</span>
+<span class="n">MEDIA_FORMATS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"aac,ac3,aiff,amr,amrnb,amrwb,ape,asf,au,avi,caf,dsf,dts,dv,eac3,flac,flv,gif,"</span>
+    <span class="s2">"loas,matroska,mlp,mov,mp3,mpc,mpc8,mpeg,mpegts,mxf,nut,ogg,rm,tak,truehd,tta,"</span>
+    <span class="s2">"voc,w64,wav,webm,wv"</span>
+<span class="p">)</span>
+
+<span class="c1">#: How much of a file is looked at: twice what ffmpeg reads to name its format.</span>
+<span class="n">_PROBED_BYTES</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">&lt;&lt;</span> <span class="mi">20</span>
+
+<span class="c1">#: What marks a playlist or manifest (HLS, ffmpeg's concat script, DASH), in any case.</span>
+<span class="n">_PLAYLIST_MARK</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">rb</span><span class="s2">"#EXTM3U|ffconcat version|dash:profile|profile:dash"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span>
+<span class="p">)</span>
 
 <span class="c1">#: Output codec and quality handed to yt-dlp's audio extractor.</span>
 <span class="n">AUDIO_CODEC</span> <span class="o">=</span> <span class="s2">"mp3"</span>
@@ -487,12 +504,17 @@
 <span class="sd">    and a direct link reports no duration to refuse it by. So the conversion itself</span>
 <span class="sd">    stops writing past ``max_bytes`` (``-fs``: the file ends just over the cap, which</span>
 <span class="sd">    the size check then refuses), stops after the time left to the call in CPU</span>
-<span class="sd">    seconds (``-timelimit``), and reads local files only (``-protocol_whitelist``:</span>
-<span class="sd">    a downloaded playlist must not make ffmpeg fetch its segments).</span>
+<span class="sd">    seconds (``-timelimit``), and reads local files only (``-protocol_whitelist``),</span>
+<span class="sd">    in one of the :data:`MEDIA_FORMATS`.</span>
 <span class="sd">    """</span>
     <span class="n">seconds_left</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">deadline</span> <span class="o">-</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()))</span>
     <span class="k">return</span> <span class="p">{</span>
-        <span class="s2">"extractaudio+ffmpeg_i"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"-protocol_whitelist"</span><span class="p">,</span> <span class="s2">"file"</span><span class="p">],</span>
+        <span class="s2">"extractaudio+ffmpeg_i"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="s2">"-protocol_whitelist"</span><span class="p">,</span>
+            <span class="s2">"file"</span><span class="p">,</span>
+            <span class="s2">"-format_whitelist"</span><span class="p">,</span>
+            <span class="n">MEDIA_FORMATS</span><span class="p">,</span>
+        <span class="p">],</span>
         <span class="s2">"extractaudio+ffmpeg_o"</span><span class="p">:</span> <span class="p">[</span>
             <span class="s2">"-fs"</span><span class="p">,</span>
             <span class="nb">str</span><span class="p">(</span><span class="n">max_bytes</span><span class="p">),</span>
@@ -514,7 +536,10 @@
         <span class="c1"># with a ~350-character signature: cap the name, not the caller's problem.</span>
         <span class="s2">"trim_file_name"</span><span class="p">:</span> <span class="n">MAX_FILENAME_CHARS</span><span class="p">,</span>
         <span class="s2">"max_filesize"</span><span class="p">:</span> <span class="n">max_bytes</span><span class="p">,</span>  <span class="c1"># yt-dlp skips/aborts formats of known size</span>
-        <span class="s2">"progress_hooks"</span><span class="p">:</span> <span class="p">[</span><span class="n">_byte_and_time_cap</span><span class="p">(</span><span class="n">max_bytes</span><span class="p">,</span> <span class="n">deadline</span><span class="p">)],</span>
+        <span class="s2">"progress_hooks"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="n">_byte_and_time_cap</span><span class="p">(</span><span class="n">max_bytes</span><span class="p">,</span> <span class="n">deadline</span><span class="p">),</span>
+            <span class="n">_refuse_playlist_file</span><span class="p">,</span>
+        <span class="p">],</span>
         <span class="c1"># HLS the native downloader cannot handle is delegated to ffmpeg, which</span>
         <span class="c1"># fetches segments itself, unguarded: let it read local files only.</span>
         <span class="s2">"external_downloader_args"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"ffmpeg_i"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"-protocol_whitelist"</span><span class="p">,</span> <span class="s2">"file"</span><span class="p">]},</span>
@@ -552,6 +577,18 @@
         <span class="n">_check_deadline</span><span class="p">(</span><span class="n">deadline</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">hook</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_refuse_playlist_file</span><span class="p">(</span><span class="n">status</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A yt-dlp progress hook: a finished download is a recording, not a playlist.</span>
+
+<span class="sd">    It runs before any of yt-dlp's own ffprobe and ffmpeg steps read the file.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">status</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"finished"</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">status</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"filename"</span><span class="p">):</span>
+        <span class="k">return</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">status</span><span class="p">[</span><span class="s2">"filename"</span><span class="p">],</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">_PLAYLIST_MARK</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">_PROBED_BYTES</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="n">AudioSourceError</span><span class="p">(</span><span class="s2">"the link is a playlist, not a recording"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_guard_requests</span><span class="p">(</span><span class="n">ydl</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">validate</span><span class="p">:</span> <span class="n">TargetValidator</span><span class="p">,</span> <span class="n">deadline</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -894,7 +931,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=0e8eb831"></script>
+</div><script src="../../../_static/documentation_options.js?v=a7cecc57"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

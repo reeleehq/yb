@@ -1,4 +1,4 @@
-> built 2026-12-18 15:00 UTC from 0dfdf9d (main) · yb 0.1.54. Details: build_info.json
+> built 2026-12-23 00:12 UTC from 58b4208 (main) · yb 0.1.55. Details: build_info.json
 
 # index.html.md
 
@@ -2597,6 +2597,7 @@ can never widen them.
 | [`DEFAULT_MAX_DURATION_S`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEFAULT_MAX_DURATION_S)   | Default duration cap, in seconds (refuses livestream-length and multi-hour sources).                                                    |
 | [`DEFAULT_TIMEOUT_S`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEFAULT_TIMEOUT_S)        | Default wall-clock budget for the whole call (metadata, download, conversion start), in seconds.                                        |
 | [`GUARDED_PROTOCOLS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.GUARDED_PROTOCOLS)        | Media protocols whose bytes yt-dlp fetches itself (through the request guard).                                                          |
+| [`MEDIA_FORMATS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.MEDIA_FORMATS)            | containers of sound or video.                                                                                                           |
 | [`AUDIO_CODEC`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.AUDIO_CODEC)              | Output codec and quality handed to yt-dlp's audio extractor.                                                                            |
 | [`COPYRIGHT_NOTICE`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.COPYRIGHT_NOTICE)         | Travels with every download (store it next to the file).                                                                                |
 | [`DEPLOYMENT_OPT_KEYS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEPLOYMENT_OPT_KEYS)      | how to reach and authenticate to the source, nothing about what is fetched or where it goes.                                            |
@@ -2732,6 +2733,14 @@ authenticate to the source, nothing about what is fetched or where it goes.
 Media protocols whose bytes yt-dlp fetches itself (through the request guard).
 Others (rtmp, rtsp, ffmpeg-only `m3u8`, …) are handed to an external
 program that the guard cannot see, so their formats are never selected.
+
+### yb.download.bounded.MEDIA_FORMATS *= 'aac,ac3,aiff,amr,amrnb,amrwb,ape,asf,au,avi,caf,dsf,dts,dv,eac3,flac,flv,gif,loas,matroska,mlp,mov,mp3,mpc,mpc8,mpeg,mpegts,mxf,nut,ogg,rm,tak,truehd,tta,voc,w64,wav,webm,wv'*
+
+containers of sound or video.
+The same list as `braidio.media_input.MEDIA_FORMATS`: change both.
+
+* **Type:**
+  ffmpeg’s names of the formats a recording comes in
 
 ### yb.download.bounded.TargetValidator
 
@@ -7154,18 +7163,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-18 15:00 UTC** from commit 0dfdf9d on branch main, for **yb 0.1.54** (from pyproject.toml).
+This documentation was built on **2026-12-23 00:12 UTC** from commit 58b4208 on branch main, for **yb 0.1.55** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.54) is behind the latest release on PyPI (0.1.55): `pip install yb` gives newer code than these docs describe.
+- The documented version (0.1.55) is behind the latest release on PyPI (0.1.56): `pip install yb` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 0dfdf9d4b7004a62a400f8d1cf437dd58f40ce7e |
+| Commit              | 58b4208749f3229cc7874cf741ad29a0bb2f73d6 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7176,9 +7185,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/yb                                                                   |
-| Run          | 50321051186                                                                   |
+| Run          | 51205241515                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 0dfdf9d4b7004a62a400f8d1cf437dd58f40ce7e (in the history of the built commit) |
+| Event commit | 58b4208749f3229cc7874cf741ad29a0bb2f73d6 (in the history of the built commit) |
 
 ## Tools
 
@@ -7203,13 +7212,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.55, newer than the documented version (0.1.54).
+Latest release: 0.1.56, newer than the documented version (0.1.55).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/yb && cd yb
-git checkout 0dfdf9d4b7004a62a400f8d1cf437dd58f40ce7e
+git checkout 58b4208749f3229cc7874cf741ad29a0bb2f73d6
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

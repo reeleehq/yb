@@ -1,17 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-18 15:00 UTC** from commit 0dfdf9d on branch main, for **yb 0.1.54** (from pyproject.toml).
+This documentation was built on **2026-12-23 00:12 UTC** from commit 58b4208 on branch main, for **yb 0.1.55** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.54) is behind the latest release on PyPI (0.1.55): `pip install yb` gives newer code than these docs describe.
+- The documented version (0.1.55) is behind the latest release on PyPI (0.1.56): `pip install yb` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 0dfdf9d4b7004a62a400f8d1cf437dd58f40ce7e |
+| Commit              | 58b4208749f3229cc7874cf741ad29a0bb2f73d6 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/yb                                                                   |
-| Run          | 50321051186                                                                   |
+| Run          | 51205241515                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 0dfdf9d4b7004a62a400f8d1cf437dd58f40ce7e (in the history of the built commit) |
+| Event commit | 58b4208749f3229cc7874cf741ad29a0bb2f73d6 (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.55, newer than the documented version (0.1.54).
+Latest release: 0.1.56, newer than the documented version (0.1.55).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/yb && cd yb
-git checkout 0dfdf9d4b7004a62a400f8d1cf437dd58f40ce7e
+git checkout 58b4208749f3229cc7874cf741ad29a0bb2f73d6
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

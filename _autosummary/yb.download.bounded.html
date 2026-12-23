@@ -319,19 +319,22 @@ can never widen them.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#yb.download.bounded.GUARDED_PROTOCOLS" title="yb.download.bounded.GUARDED_PROTOCOLS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GUARDED_PROTOCOLS</span></code></a></p></td>
 <td><p>Media protocols whose bytes yt-dlp fetches itself (through the request guard).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#yb.download.bounded.AUDIO_CODEC" title="yb.download.bounded.AUDIO_CODEC"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AUDIO_CODEC</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#yb.download.bounded.MEDIA_FORMATS" title="yb.download.bounded.MEDIA_FORMATS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MEDIA_FORMATS</span></code></a></p></td>
+<td><p>containers of sound or video.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#yb.download.bounded.AUDIO_CODEC" title="yb.download.bounded.AUDIO_CODEC"><code class="xref py py-obj docutils literal notranslate"><span class="pre">AUDIO_CODEC</span></code></a></p></td>
 <td><p>Output codec and quality handed to yt-dlp's audio extractor.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#yb.download.bounded.COPYRIGHT_NOTICE" title="yb.download.bounded.COPYRIGHT_NOTICE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">COPYRIGHT_NOTICE</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#yb.download.bounded.COPYRIGHT_NOTICE" title="yb.download.bounded.COPYRIGHT_NOTICE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">COPYRIGHT_NOTICE</span></code></a></p></td>
 <td><p>Travels with every download (store it next to the file).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#yb.download.bounded.DEPLOYMENT_OPT_KEYS" title="yb.download.bounded.DEPLOYMENT_OPT_KEYS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEPLOYMENT_OPT_KEYS</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#yb.download.bounded.DEPLOYMENT_OPT_KEYS" title="yb.download.bounded.DEPLOYMENT_OPT_KEYS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEPLOYMENT_OPT_KEYS</span></code></a></p></td>
 <td><p>how to reach and authenticate to the source, nothing about what is fetched or where it goes.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#yb.download.bounded.TargetValidator" title="yb.download.bounded.TargetValidator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TargetValidator</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#yb.download.bounded.TargetValidator" title="yb.download.bounded.TargetValidator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TargetValidator</span></code></a></p></td>
 <td><p>raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> to refuse <code class="docutils literal notranslate"><span class="pre">url</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#yb.download.bounded.CHECKED_REQUEST_HANDLERS" title="yb.download.bounded.CHECKED_REQUEST_HANDLERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CHECKED_REQUEST_HANDLERS</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#yb.download.bounded.CHECKED_REQUEST_HANDLERS" title="yb.download.bounded.CHECKED_REQUEST_HANDLERS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CHECKED_REQUEST_HANDLERS</span></code></a></p></td>
 <td><p>Request handlers whose every connection resolves through <code class="docutils literal notranslate"><span class="pre">socket.getaddrinfo</span></code> in the calling thread, where the connect-time check sits.</p></td>
 </tr>
 </tbody>
@@ -535,6 +538,18 @@ program that the guard cannot see, so their formats are never selected.</p>
 </dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="yb.download.bounded.MEDIA_FORMATS">
+<span class="sig-prename descclassname"><span class="pre">yb.download.bounded.</span></span><span class="sig-name descname"><span class="pre">MEDIA_FORMATS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'aac,ac3,aiff,amr,amrnb,amrwb,ape,asf,au,avi,caf,dsf,dts,dv,eac3,flac,flv,gif,loas,matroska,mlp,mov,mp3,mpc,mpc8,mpeg,mpegts,mxf,nut,ogg,rm,tak,truehd,tta,voc,w64,wav,webm,wv'</span></span><a class="headerlink" href="#yb.download.bounded.MEDIA_FORMATS" title="Link to this definition">¶</a></dt>
+<dd><p>containers of sound or video.
+The same list as <code class="docutils literal notranslate"><span class="pre">braidio.media_input.MEDIA_FORMATS</span></code>: change both.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ffmpeg’s names of the formats a recording comes in</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="yb.download.bounded.TargetValidator">
 <span class="sig-prename descclassname"><span class="pre">yb.download.bounded.</span></span><span class="sig-name descname"><span class="pre">TargetValidator</span></span><a class="headerlink" href="#yb.download.bounded.TargetValidator" title="Link to this definition">¶</a></dt>
 <dd><p>raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> to refuse <code class="docutils literal notranslate"><span class="pre">url</span></code>.</p>
@@ -701,6 +716,7 @@ link-local and cloud-metadata hosts.</p>
 <li><a class="reference internal" href="#yb.download.bounded.DEFAULT_TIMEOUT_S"><code class="docutils literal notranslate"><span class="pre">DEFAULT_TIMEOUT_S</span></code></a></li>
 <li><a class="reference internal" href="#yb.download.bounded.DEPLOYMENT_OPT_KEYS"><code class="docutils literal notranslate"><span class="pre">DEPLOYMENT_OPT_KEYS</span></code></a></li>
 <li><a class="reference internal" href="#yb.download.bounded.GUARDED_PROTOCOLS"><code class="docutils literal notranslate"><span class="pre">GUARDED_PROTOCOLS</span></code></a></li>
+<li><a class="reference internal" href="#yb.download.bounded.MEDIA_FORMATS"><code class="docutils literal notranslate"><span class="pre">MEDIA_FORMATS</span></code></a></li>
 <li><a class="reference internal" href="#yb.download.bounded.TargetValidator"><code class="docutils literal notranslate"><span class="pre">TargetValidator</span></code></a></li>
 <li><a class="reference internal" href="#yb.download.bounded.download_audio_bounded"><code class="docutils literal notranslate"><span class="pre">download_audio_bounded()</span></code></a></li>
 <li><a class="reference internal" href="#yb.download.bounded.require_http_url"><code class="docutils literal notranslate"><span class="pre">require_http_url()</span></code></a></li>
@@ -715,7 +731,7 @@ link-local and cloud-metadata hosts.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=0e8eb831"></script>
+</div><script src="../_static/documentation_options.js?v=a7cecc57"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

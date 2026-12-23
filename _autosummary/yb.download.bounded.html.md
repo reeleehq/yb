@@ -28,6 +28,7 @@ can never widen them.
 | [`DEFAULT_MAX_DURATION_S`](#yb.download.bounded.DEFAULT_MAX_DURATION_S)   | Default duration cap, in seconds (refuses livestream-length and multi-hour sources).                                                    |
 | [`DEFAULT_TIMEOUT_S`](#yb.download.bounded.DEFAULT_TIMEOUT_S)        | Default wall-clock budget for the whole call (metadata, download, conversion start), in seconds.                                        |
 | [`GUARDED_PROTOCOLS`](#yb.download.bounded.GUARDED_PROTOCOLS)        | Media protocols whose bytes yt-dlp fetches itself (through the request guard).                                                          |
+| [`MEDIA_FORMATS`](#yb.download.bounded.MEDIA_FORMATS)            | containers of sound or video.                                                                                                           |
 | [`AUDIO_CODEC`](#yb.download.bounded.AUDIO_CODEC)              | Output codec and quality handed to yt-dlp's audio extractor.                                                                            |
 | [`COPYRIGHT_NOTICE`](#yb.download.bounded.COPYRIGHT_NOTICE)         | Travels with every download (store it next to the file).                                                                                |
 | [`DEPLOYMENT_OPT_KEYS`](#yb.download.bounded.DEPLOYMENT_OPT_KEYS)      | how to reach and authenticate to the source, nothing about what is fetched or where it goes.                                            |
@@ -163,6 +164,14 @@ authenticate to the source, nothing about what is fetched or where it goes.
 Media protocols whose bytes yt-dlp fetches itself (through the request guard).
 Others (rtmp, rtsp, ffmpeg-only `m3u8`, …) are handed to an external
 program that the guard cannot see, so their formats are never selected.
+
+### yb.download.bounded.MEDIA_FORMATS *= 'aac,ac3,aiff,amr,amrnb,amrwb,ape,asf,au,avi,caf,dsf,dts,dv,eac3,flac,flv,gif,loas,matroska,mlp,mov,mp3,mpc,mpc8,mpeg,mpegts,mxf,nut,ogg,rm,tak,truehd,tta,voc,w64,wav,webm,wv'*
+
+containers of sound or video.
+The same list as `braidio.media_input.MEDIA_FORMATS`: change both.
+
+* **Type:**
+  ffmpeg’s names of the formats a recording comes in
 
 ### yb.download.bounded.TargetValidator
 
