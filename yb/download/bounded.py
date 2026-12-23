@@ -2,8 +2,8 @@
 
 A service that turns a user-supplied link into an audio file (an MCP tool, an
 ingest endpoint) needs the same guard rails every time: refuse bad targets before
-touching the network, check every URL yt-dlp then requests (not only the first)
-and every address it connects to (each redirect hop, after each name lookup),
+touching the network, check every URL yt-dlp then requests (not only the first,
+and each redirect hop before it is followed) and every address it connects to,
 refuse over-long sources before fetching a byte, cap the bytes and the wall-clock
 time even when the size is unknown, always produce mp3, send no ambient cookies,
 and carry a copyright notice with the file. That policy lives here so a second
@@ -133,20 +133,35 @@ class AddressRefusedError(AudioTargetError, OSError):
     """
 
 
-#: Request handlers whose every connection resolves through ``socket.getaddrinfo``
+#: The request handlers a non-default ``validate_target`` keeps: their redirects pass
+#: :func:`_check_redirects`, and their every connection resolves through ``socket.getaddrinfo``
 #: in the calling thread, where the connect-time check sits. Others (curl_cffi's,
 #: whose libcurl resolves and follows redirects in C) are removed while it runs.
 CHECKED_REQUEST_HANDLERS = frozenset({"Urllib", "Requests", "Websockets"})
 
 
 def _validated(validate: TargetValidator, url: str) -> None:
-    """Run ``validate`` on ``url``; its ``ValueError`` becomes an :class:`AudioTargetError`."""
+    """Run ``validate`` on ``url``; its ``ValueError`` becomes an :class:`AudioTargetError`.
+
+    A percent-encoded host is refused outright: urllib decodes it before connecting, so
+    the validator would judge ``%6cocalhost`` and the request go to ``localhost``.
+    """
+    if validate is not require_http_url and "%" in _host_and_port(url):
+        raise AudioTargetError("the URL's host name is percent-encoded")
     try:
         validate(url)
     except AudioTargetError:
         raise
     except ValueError as exc:
         raise AudioTargetError(str(exc)) from exc
+
+
+def _host_and_port(url: str) -> str:
+    """The ``host:port`` of ``url``, without its credentials (``""`` when malformed)."""
+    try:
+        return urllib.parse.urlsplit(url).netloc.rpartition("@")[2]
+    except ValueError:
+        return ""
 
 
 def require_http_url(url: str) -> None:
@@ -302,10 +317,12 @@ def _guard_requests(ydl: Any, validate: TargetValidator, deadline: float) -> Non
     wrapping it covers every hop, not only the link the caller passed. The URL a
     response ends at (after redirects, which the HTTP layer follows itself) is
     checked too, so a redirect into a refused host never yields its content.
-    The HTTP layer follows redirects itself, so the hops before the last never
-    pass through here: :func:`_connect_guard` checks the address each of them
-    connects to instead.
+    The HTTP layer follows redirects itself, so the hops in between never pass
+    through here: :func:`_check_redirects` has each checked before it is requested
+    (unless ``validate`` is the default floor, :func:`require_http_url`).
     """
+    if validate is not require_http_url:
+        _check_redirects(ydl, validate, deadline)
     urlopen = ydl.urlopen
 
     def guarded(req):
@@ -391,14 +408,126 @@ def _proxy_endpoints(ydl: Any) -> frozenset:
     return frozenset(out)
 
 
+def _request_handlers(ydl: Any) -> dict[str, Any]:
+    """``ydl``'s request handlers by key; a stand-in for ``YoutubeDL`` (tests) has none.
+
+    A real one without them is a yt-dlp these checks do not know: an error, not an
+    unchecked download.
+    """
+    from yt_dlp import YoutubeDL
+
+    director = getattr(ydl, "_request_director", None)
+    if director is None and isinstance(ydl, YoutubeDL):
+        raise RuntimeError("this yt-dlp has no request handlers to check")
+    return {} if director is None else director.handlers
+
+
 def _keep_checked_handlers(ydl: Any) -> None:
     """Remove the request handlers the connect-time check cannot see."""
-    director = getattr(ydl, "_request_director", None)
-    if director is None:  # a stand-in YoutubeDL (tests)
-        return
-    for key in list(director.handlers):
+    handlers = _request_handlers(ydl)
+    for key in list(handlers):
         if key not in CHECKED_REQUEST_HANDLERS:
-            director.handlers.pop(key).close()
+            handlers.pop(key).close()
+
+
+def _refusing_hop(validate: TargetValidator, deadline: float) -> Callable[..., None]:
+    """``validate`` and the deadline as a check of a redirect target, raising what
+    yt-dlp passes on.
+
+    An error of another type is one more handler to try, to yt-dlp; its own
+    ``RequestError`` ends the request, with our refusal as the cause. The refusal names
+    the hop's host only (and what the validator's own message says): the rest of the
+    URL is the server's, and may hold a token. With ``credentials=False`` a hop with
+    a ``user@`` part is refused too.
+    """
+    from yt_dlp.networking.exceptions import RequestError
+
+    def check(url: str, *, credentials: bool = True) -> None:
+        try:
+            _check_deadline(deadline)
+            with no_address_check():  # the URL check's own lookups are not connections
+                _validated(validate, url)
+            if not credentials and "@" in urllib.parse.urlsplit(url).netloc:
+                raise AudioTargetError("a redirect may not carry credentials")
+            return
+        except AudioLimitError as exc:
+            refusal: Exception = exc
+        except Exception as exc:  # a validator's bug refuses too (fail closed)
+            refusal = AudioTargetError(
+                f"refused to connect to {_host_and_port(url)} (a redirect): {exc}"
+            )
+        raise RequestError(cause=refusal) from refusal
+
+    return check
+
+
+def _check_urllib_redirects(opener: Any, check: Callable[..., None]) -> None:
+    """Have a urllib opener ``check`` each redirect's target before requesting it.
+
+    A hop with credentials is refused: urllib never logs in with them, and it decodes them
+    into the host, where an encoded line break writes a proxy's request line anew.
+    """
+    followers = [h for h in opener.handlers if hasattr(h, "redirect_request")]
+    if not followers:
+        raise RuntimeError("yt-dlp's urllib opener has no redirect handler to check")
+    for follower in followers:
+        follow = follower.redirect_request
+
+        def checked(req, fp, code, msg, headers, newurl, *, follow=follow):
+            try:
+                check(newurl, credentials=False)
+            except BaseException:
+                fp.close()
+                raise
+            return follow(req, fp, code, msg, headers, newurl)
+
+        follower.redirect_request = checked
+
+
+def _check_requests_redirects(session: Any, check: Callable[..., None]) -> None:
+    """Have a requests session ``check`` each URL it sends to, redirect hops included.
+
+    The first URL is checked a second time here, in the form requests gives it."""
+    send = session.send
+
+    def checked(request, **kwargs):
+        check(request.url)
+        return send(request, **kwargs)
+
+    session.send = checked
+
+
+#: How each handler's client (urllib opener, requests session) is made to check a
+#: redirect hop. The third checked handler, Websockets, follows no redirect.
+_REDIRECT_CHECKS = {
+    "Urllib": _check_urllib_redirects,
+    "Requests": _check_requests_redirects,
+}
+
+
+def _check_redirects(ydl: Any, validate: TargetValidator, deadline: float) -> None:
+    """Pass every redirect hop's URL through ``validate`` before it is requested.
+
+    :func:`_connect_guard`'s address check does not see the hop's name, and through a
+    proxy, which looks the name up itself, not its address either. yt-dlp has no option
+    to stop at a redirect, so the check goes on the client each request handler makes,
+    before its first request. A handler that no longer makes one is an error, not an
+    unchecked download.
+    """
+    check = _refusing_hop(validate, deadline)
+    handlers = _request_handlers(ydl)
+    for key, install in _REDIRECT_CHECKS.items():
+        handler = handlers.get(key)
+        if handler is None:
+            continue
+        create = handler._create_instance
+
+        def checked_client(*args, create=create, install=install, **kwargs):
+            client = create(*args, **kwargs)
+            install(client, check)
+            return client
+
+        handler._create_instance = checked_client
 
 
 @contextmanager
@@ -507,8 +636,8 @@ def download_audio_bounded(
 
     Order: ``validate_target`` on ``url`` (before any network); one yt-dlp
     session whose every request (page, embedded page, manifest, media, fragment)
-    passes ``validate_target`` first, whose every connection (each redirect hop
-    included) goes only to an address ``validate_target`` accepts, and whose
+    passes ``validate_target`` first, each redirect hop included, whose every
+    connection goes only to an address ``validate_target`` accepts, and whose
     final URL after redirects passes it too; a metadata pass that refuses playlists, live streams and over-long
     sources before any media bytes; the download of those same formats (no
     second extraction), aborted past ``max_bytes`` or ``timeout_s`` even when
@@ -528,7 +657,8 @@ def download_audio_bounded(
             every received chunk (a stalled connection is bounded by yt-dlp's
             socket timeout).
         validate_target: Raises ``ValueError`` to refuse a URL; see
-            :func:`require_http_url`. Applied to every URL yt-dlp requests, and
+            :func:`require_http_url`. Applied to every URL yt-dlp requests (each
+            redirect hop before it is followed, except under the default), and
             to every address it connects to, as an IP-literal URL
             (``http://10.0.0.1:443/``; see :mod:`yb.download.egress`), so a
             validator that refuses internal addresses also stops DNS rebinding
@@ -536,8 +666,8 @@ def download_audio_bounded(
             other than the default, impersonation (curl_cffi) is not used, since
             libcurl resolves out of the check's reach. A connection to the
             deployment's proxy (``extra_opts["proxy"]`` or the ``*_PROXY``
-            environment) passes: the proxy connects to the target, so the egress
-            rule for proxied requests belongs there.
+            environment) passes: the proxy connects to the target, so the URLs are
+            checked here and the address rule for proxied requests belongs there.
         extra_opts: Deployment yt-dlp options, restricted to
             :data:`DEPLOYMENT_OPT_KEYS` (credentials, cookies, proxy); anything
             else raises, so no option can widen a cap or redirect the output.
@@ -557,6 +687,7 @@ def download_audio_bounded(
         AudioSourceError: yt-dlp could not get audio from the link.
         RateLimitedError: The source is rate-limiting or bot-checking this
             client (a ``RuntimeError``: retry later, the link may be fine).
+        RuntimeError: This yt-dlp has no request handler the checks can hook.
     """
     ydl_cls = youtube_dl_cls()  # ImportError with the install hint, up front
     if max_bytes <= 0 or max_duration_s <= 0 or timeout_s <= 0:

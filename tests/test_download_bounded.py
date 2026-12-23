@@ -772,6 +772,299 @@ def test_an_intermediate_redirect_hop_is_never_requested(fake_dns, tmp_path):
     assert leftovers(tmp_path) == []
 
 
+@pytest.fixture
+def redirecting(fake_dns):
+    """``(start url, hop requests, set_hop)``: a page that redirects through a hop, which
+    redirects back to a recording on the page's own server."""
+
+    class Public(_Recorder):
+        hits = []
+
+    class Hop(_Recorder):
+        hits = []
+
+        def do_GET(self):
+            self.path = "/redirect"  # whatever it is asked, it redirects
+            super().do_GET()
+
+    hop, public = _serve(Hop), _serve(Public)
+    Hop.redirect_to = f"http://127.0.0.1:{public.server_port}/a.mp3"
+
+    def set_hop(host):
+        Public.redirect_to = f"http://{host}:{hop.server_port}/token"
+
+    yield f"http://127.0.0.1:{public.server_port}/redirect", Hop.hits, set_hop
+    public.shutdown()
+    hop.shutdown()
+
+
+def _only_handler(monkeypatch, key):
+    """Leave yt-dlp the one request handler ``key`` (its fallbacks stay out of the way)."""
+    pytest.importorskip("requests")
+    monkeypatch.setattr(bounded, "CHECKED_REQUEST_HANDLERS", frozenset({key}))
+
+
+def _refuse_rebind_test(url):
+    """A rule about names: an allow list, say, or ``metadata.internal``."""
+    from urllib.parse import urlparse
+
+    if urlparse(url).hostname == "rebind.test":
+        raise ValueError(f"not an allowed host: {url}")
+
+
+@pytest.mark.parametrize("handler", ["Urllib", "Requests"])
+def test_a_hop_refused_by_name_is_never_requested(
+    redirecting, monkeypatch, tmp_path, handler
+):
+    """The chain ends on an allowed host and the hop's address is fine: only the hop's
+    URL says it is refused."""
+    _only_handler(monkeypatch, handler)
+    start, hop_hits, set_hop = redirecting
+    set_hop("rebind.test")
+    with pytest.raises(AudioTargetError, match="not an allowed host"):
+        download_audio_bounded(
+            start, download_dir=tmp_path, validate_target=_refuse_rebind_test
+        )
+    assert hop_hits == [] and leftovers(tmp_path) == []
+
+
+@pytest.mark.parametrize("handler", ["Urllib", "Requests"])
+@pytest.mark.parametrize(
+    "host", ["%72ebind.test", "rebind%2etest", "u:p@rebind%2Etest"]
+)
+def test_an_encoded_host_does_not_hide_a_refused_name(
+    redirecting, monkeypatch, tmp_path, handler, host
+):
+    """urllib decodes the host after the check: ``%72ebind.test`` is ``rebind.test``."""
+    _only_handler(monkeypatch, handler)
+    start, hop_hits, set_hop = redirecting
+    set_hop(host)
+    port = start.rsplit(":", 1)[1].split("/")[0]
+    for link in (start, f"http://{host}:{port}/token"):  # as a hop, and as the link
+        with pytest.raises(
+            AudioTargetError, match="percent-encoded|not an allowed host"
+        ):
+            download_audio_bounded(
+                link, download_dir=tmp_path, validate_target=_refuse_rebind_test
+            )
+    assert hop_hits == [] and leftovers(tmp_path) == []
+
+
+def test_a_malformed_first_location_does_not_open_a_second_way(fake_dns, tmp_path):
+    """requests fails on it, so yt-dlp starts the chain again on urllib."""
+
+    class Hop(_Recorder):
+        hits = []
+
+    hop = _serve(Hop)
+
+    class Public(_Recorder):
+        hits = []
+
+        def do_GET(self):
+            first = not type(self).hits
+            encoded = f"http://%72ebind.test:{hop.server_port}/token"
+            type(self).redirect_to = "http://[::1/x" if first else encoded
+            super().do_GET()
+
+    public = _serve(Public)
+    try:
+        with pytest.raises((AudioTargetError, AudioSourceError)):
+            download_audio_bounded(
+                f"http://127.0.0.1:{public.server_port}/redirect",
+                download_dir=tmp_path,
+                validate_target=_refuse_rebind_test,
+            )
+    finally:
+        public.shutdown()
+        hop.shutdown()
+    assert Public.hits and Hop.hits == []
+
+
+def test_a_refused_hop_does_not_show_the_servers_url(redirecting, tmp_path):
+    start, _, set_hop = redirecting
+    set_hop("user:secret@rebind.test")
+
+    def refuse(url):
+        if "rebind.test" in url:
+            raise ValueError("not an allowed host")
+
+    with pytest.raises(AudioTargetError, match="not an allowed host") as refused:
+        download_audio_bounded(start, download_dir=tmp_path, validate_target=refuse)
+    assert "secret" not in str(refused.value) and "/token" not in str(refused.value)
+
+
+@pytest.mark.parametrize("handler", ["Urllib", "Requests"])
+def test_a_redirect_chain_stops_at_the_deadline(
+    fake_dns, monkeypatch, tmp_path, handler
+):
+    _only_handler(monkeypatch, handler)
+
+    class Slow(_Recorder):
+        hits = []
+
+        def do_GET(self):
+            threading.Event().wait(0.3)
+            type(self).redirect_to = f"/redirect?{len(type(self).hits)}"
+            self.path = "/redirect"
+            super().do_GET()
+
+    server = _serve(Slow)
+    try:
+        with pytest.raises(AudioLimitError, match="time limit"):
+            download_audio_bounded(
+                f"http://127.0.0.1:{server.server_port}/redirect",
+                download_dir=tmp_path,
+                validate_target=lambda url: None,
+                timeout_s=0.5,
+            )
+    finally:
+        server.shutdown()
+    assert len(Slow.hits) < 5
+
+
+def test_a_yt_dlp_without_request_handlers_is_an_error():
+    from yt_dlp import YoutubeDL
+
+    with YoutubeDL({"quiet": True}) as ydl:
+        director = ydl._request_director
+        ydl._request_director = None
+        try:
+            with pytest.raises(RuntimeError, match="no request handlers"):
+                bounded._keep_checked_handlers(ydl)
+            with pytest.raises(RuntimeError, match="no request handlers"):
+                bounded._check_redirects(ydl, _refuse_rebind_test, 0.0)
+        finally:
+            ydl._request_director = director
+    bounded._keep_checked_handlers(object())  # a stand-in has nothing to check
+
+
+@pytest.mark.parametrize("handler", ["Urllib", "Requests"])
+def test_an_allowed_hop_is_followed(redirecting, monkeypatch, tmp_path, handler):
+    _only_handler(monkeypatch, handler)
+    start, hop_hits, set_hop = redirecting
+    set_hop("localhost")
+    seen = []
+    with pytest.raises(AudioSourceError):  # the served body is no real recording
+        download_audio_bounded(
+            start, download_dir=tmp_path, validate_target=seen.append
+        )
+    assert hop_hits
+    assert any("localhost" in url and url.endswith("/token") for url in seen)
+
+
+@pytest.mark.parametrize("handler", ["Urllib", "Requests"])
+def test_a_hop_through_a_proxy_is_checked(fake_dns, monkeypatch, tmp_path, handler):
+    """The proxy looks names up, so the address check sees the proxy only."""
+    _only_handler(monkeypatch, handler)
+    monkeypatch.delenv("NO_PROXY", raising=False)
+
+    class Proxy(_Recorder):
+        hits = []
+
+        def do_GET(self):  # an absolute URL: the request line of a proxied request
+            type(self).hits.append(self.path)
+            self.send_response(302)
+            self.send_header("Location", "http://rebind.test/token")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+    proxy = _serve(Proxy)
+    try:
+        with pytest.raises(AudioTargetError, match="not an allowed host"):
+            download_audio_bounded(
+                "http://public.test/a",
+                download_dir=tmp_path,
+                validate_target=_refuse_rebind_test,
+                extra_opts={"proxy": f"http://127.0.0.1:{proxy.server_port}"},
+            )
+    finally:
+        proxy.shutdown()
+    assert Proxy.hits == ["http://public.test/a"]
+
+
+@pytest.mark.parametrize("handler", ["Urllib", "Requests"])
+def test_a_hops_credentials_cannot_write_the_proxys_request(
+    fake_dns, monkeypatch, tmp_path, handler
+):
+    """urllib decodes the whole host part, credentials included, into ``CONNECT``."""
+    _only_handler(monkeypatch, handler)
+    monkeypatch.delenv("NO_PROXY", raising=False)
+
+    class Proxy(_Recorder):
+        hits = []
+
+        def do_GET(self):
+            type(self).hits.append(self.raw_requestline)
+            self.send_response(302)
+            injected = "rebind.test%3A443%20HTTP%2F1.1%0D%0A%20x"
+            self.send_header("Location", f"https://{injected}@ok.test:443/x")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def do_CONNECT(self):
+            type(self).hits.append(self.raw_requestline)
+            self.send_error(502)
+
+    proxy = _serve(Proxy)
+    try:
+        with pytest.raises((AudioTargetError, AudioSourceError)) as refused:
+            download_audio_bounded(
+                "http://public.test/a",
+                download_dir=tmp_path,
+                validate_target=_refuse_rebind_test,
+                extra_opts={"proxy": f"http://127.0.0.1:{proxy.server_port}"},
+            )
+    finally:
+        proxy.shutdown()
+    assert not any(b"rebind.test" in line for line in Proxy.hits)
+    if handler == "Urllib":
+        assert len(Proxy.hits) == 1
+        assert type(refused.value) is AudioTargetError
+        assert "may not carry credentials" in str(refused.value)
+
+
+@pytest.mark.parametrize("handler", ["Urllib", "Requests"])
+def test_a_hop_whose_name_rebinds_is_refused_at_its_address(
+    redirecting, monkeypatch, tmp_path, handler
+):
+    """The URL check passes the hop's name; the connection's lookup says loopback."""
+    _only_handler(monkeypatch, handler)
+    start, hop_hits, set_hop = redirecting
+    set_hop("rebind.test")
+    hop_port = []
+
+    def refuse_the_hops_address(url):
+        from urllib.parse import urlparse
+
+        parts = urlparse(url)
+        if parts.hostname == "rebind.test":
+            hop_port.append(parts.port)
+        elif parts.port in hop_port:
+            raise ValueError(f"refused {url}")
+
+    with pytest.raises(
+        AudioTargetError, match="refused to connect to http://127.0.0.1"
+    ):
+        download_audio_bounded(
+            start, download_dir=tmp_path, validate_target=refuse_the_hops_address
+        )
+    assert hop_port and hop_hits == []
+
+
+def test_a_validator_bug_refuses_the_hop(redirecting, tmp_path):
+    start, hop_hits, set_hop = redirecting
+    set_hop("rebind.test")
+
+    def buggy(url):
+        if "rebind" in url:
+            raise KeyError(url)
+
+    with pytest.raises(AudioTargetError, match="refused to connect"):
+        download_audio_bounded(start, download_dir=tmp_path, validate_target=buggy)
+    assert hop_hits == []
+
+
 def test_impersonation_cannot_route_around_the_check(fake_dns, tmp_path):
     """curl_cffi resolves and follows redirects in C: it is not used under a validator."""
     pytest.importorskip("curl_cffi")
