@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-23 00:12 UTC** from commit 58b4208 on branch main, for **yb 0.1.55** (from pyproject.toml).
+This documentation was built on **2026-12-23 20:53 UTC** from commit 0089993 on branch main, for **yb 0.1.56** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.55) is behind the latest release on PyPI (0.1.56): `pip install yb` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 58b4208749f3229cc7874cf741ad29a0bb2f73d6 |
+| Commit              | 0089993188a94b26a153f91d67e944dfd5d28255 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,15 +20,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/yb                                                                   |
-| Run          | 51205241515                                                                   |
+| Run          | 51435322215                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 58b4208749f3229cc7874cf741ad29a0bb2f73d6 (in the history of the built commit) |
+| Event commit | 0089993188a94b26a153f91d67e944dfd5d28255 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +47,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.56, newer than the documented version (0.1.55).
+Latest release: 0.1.56, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/yb && cd yb
-git checkout 58b4208749f3229cc7874cf741ad29a0bb2f73d6
-pip install "epythet==0.2.26"
+git checkout 0089993188a94b26a153f91d67e944dfd5d28255
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

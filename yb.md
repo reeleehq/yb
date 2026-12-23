@@ -1,4 +1,4 @@
-> built 2026-12-23 00:12 UTC from 58b4208 (main) · yb 0.1.55. Details: build_info.json
+> built 2026-12-23 20:53 UTC from 0089993 (main) · yb 0.1.56. Details: build_info.json
 
 # index.html.md
 
@@ -28,7 +28,7 @@ yb.prepare_and_publish(
 ## Why
 
 `yb` separates **what** you publish from **where** you publish it. A media file
-is turned into a platform-neutral [`PublicationContent`](yb/content.py) — title,
+is turned into a platform-neutral [`PublicationContent`]() — title,
 description, keywords, chapters, captions, thumbnail — and thin *adapters* map
 that onto each destination’s API. The media work itself (transcription, chapter
 detection, thumbnails, dubbing/translation) lives in the
@@ -2009,8 +2009,8 @@ Download the audio of one video link as mp3, refusing what exceeds the caps.
 
 Order: `validate_target` on `url` (before any network); one yt-dlp
 session whose every request (page, embedded page, manifest, media, fragment)
-passes `validate_target` first, whose every connection (each redirect hop
-included) goes only to an address `validate_target` accepts, and whose
+passes `validate_target` first, each redirect hop included, whose every
+connection goes only to an address `validate_target` accepts, and whose
 final URL after redirects passes it too; a metadata pass that refuses playlists, live streams and over-long
 sources before any media bytes; the download of those same formats (no
 second extraction), aborted past `max_bytes` or `timeout_s` even when
@@ -2030,7 +2030,8 @@ never collide); on any failure that directory is removed.
     every received chunk (a stalled connection is bounded by yt-dlp’s
     socket timeout).
   * **validate_target** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – Raises `ValueError` to refuse a URL; see
-    [`require_http_url()`](_autosummary/yb.download.html.md#yb.download.require_http_url). Applied to every URL yt-dlp requests, and
+    [`require_http_url()`](_autosummary/yb.download.html.md#yb.download.require_http_url). Applied to every URL yt-dlp requests (each
+    redirect hop before it is followed, except under the default), and
     to every address it connects to, as an IP-literal URL
     (`http://10.0.0.1:443/`; see [`yb.download.egress`](_autosummary/yb.download.egress.html.md#module-yb.download.egress)), so a
     validator that refuses internal addresses also stops DNS rebinding
@@ -2038,8 +2039,8 @@ never collide); on any failure that directory is removed.
     other than the default, impersonation (curl_cffi) is not used, since
     libcurl resolves out of the check’s reach. A connection to the
     deployment’s proxy (`extra_opts["proxy"]` or the `*_PROXY`
-    environment) passes: the proxy connects to the target, so the egress
-    rule for proxied requests belongs there.
+    environment) passes: the proxy connects to the target, so the URLs are
+    checked here and the address rule for proxied requests belongs there.
   * **extra_opts** ([`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Deployment yt-dlp options, restricted to
     `DEPLOYMENT_OPT_KEYS` (credentials, cookies, proxy); anything
     else raises, so no option can widen a cap or redirect the output.
@@ -2058,6 +2059,7 @@ never collide); on any failure that directory is removed.
   * [**AudioSourceError**](_autosummary/yb.download.html.md#yb.download.AudioSourceError) – yt-dlp could not get audio from the link.
   * [**RateLimitedError**](_autosummary/yb.download.html.md#yb.download.RateLimitedError) – The source is rate-limiting or bot-checking this
         client (a `RuntimeError`: retry later, the link may be fine).
+  * [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – This yt-dlp has no request handler the checks can hook.
 * **Return type:**
   [`AudioDownload`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.AudioDownload)
 
@@ -2573,8 +2575,8 @@ Link-to-audio with the safety policy applied once: [`download_audio_bounded()`](
 
 A service that turns a user-supplied link into an audio file (an MCP tool, an
 ingest endpoint) needs the same guard rails every time: refuse bad targets before
-touching the network, check every URL yt-dlp then requests (not only the first)
-and every address it connects to (each redirect hop, after each name lookup),
+touching the network, check every URL yt-dlp then requests (not only the first,
+and each redirect hop before it is followed) and every address it connects to,
 refuse over-long sources before fetching a byte, cap the bytes and the wall-clock
 time even when the size is unknown, always produce mp3, send no ambient cookies,
 and carry a copyright notice with the file. That policy lives here so a second
@@ -2592,17 +2594,17 @@ can never widen them.
 
 ### Module Attributes
 
-| [`DEFAULT_MAX_BYTES`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEFAULT_MAX_BYTES)        | Default byte cap.                                                                                                                       |
-|---------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| [`DEFAULT_MAX_DURATION_S`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEFAULT_MAX_DURATION_S)   | Default duration cap, in seconds (refuses livestream-length and multi-hour sources).                                                    |
-| [`DEFAULT_TIMEOUT_S`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEFAULT_TIMEOUT_S)        | Default wall-clock budget for the whole call (metadata, download, conversion start), in seconds.                                        |
-| [`GUARDED_PROTOCOLS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.GUARDED_PROTOCOLS)        | Media protocols whose bytes yt-dlp fetches itself (through the request guard).                                                          |
-| [`MEDIA_FORMATS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.MEDIA_FORMATS)            | containers of sound or video.                                                                                                           |
-| [`AUDIO_CODEC`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.AUDIO_CODEC)              | Output codec and quality handed to yt-dlp's audio extractor.                                                                            |
-| [`COPYRIGHT_NOTICE`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.COPYRIGHT_NOTICE)         | Travels with every download (store it next to the file).                                                                                |
-| [`DEPLOYMENT_OPT_KEYS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEPLOYMENT_OPT_KEYS)      | how to reach and authenticate to the source, nothing about what is fetched or where it goes.                                            |
-| [`TargetValidator`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.TargetValidator)          | raises `ValueError` to refuse `url`.                                                                                                    |
-| [`CHECKED_REQUEST_HANDLERS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.CHECKED_REQUEST_HANDLERS) | Request handlers whose every connection resolves through `socket.getaddrinfo` in the calling thread, where the connect-time check sits. |
+| [`DEFAULT_MAX_BYTES`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEFAULT_MAX_BYTES)        | Default byte cap.                                                                                                                                                     |
+|---------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`DEFAULT_MAX_DURATION_S`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEFAULT_MAX_DURATION_S)   | Default duration cap, in seconds (refuses livestream-length and multi-hour sources).                                                                                  |
+| [`DEFAULT_TIMEOUT_S`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEFAULT_TIMEOUT_S)        | Default wall-clock budget for the whole call (metadata, download, conversion start), in seconds.                                                                      |
+| [`GUARDED_PROTOCOLS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.GUARDED_PROTOCOLS)        | Media protocols whose bytes yt-dlp fetches itself (through the request guard).                                                                                        |
+| [`MEDIA_FORMATS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.MEDIA_FORMATS)            | containers of sound or video.                                                                                                                                         |
+| [`AUDIO_CODEC`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.AUDIO_CODEC)              | Output codec and quality handed to yt-dlp's audio extractor.                                                                                                          |
+| [`COPYRIGHT_NOTICE`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.COPYRIGHT_NOTICE)         | Travels with every download (store it next to the file).                                                                                                              |
+| [`DEPLOYMENT_OPT_KEYS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEPLOYMENT_OPT_KEYS)      | how to reach and authenticate to the source, nothing about what is fetched or where it goes.                                                                          |
+| [`TargetValidator`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.TargetValidator)          | raises `ValueError` to refuse `url`.                                                                                                                                  |
+| [`CHECKED_REQUEST_HANDLERS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.CHECKED_REQUEST_HANDLERS) | their redirects pass `_check_redirects()`, and their every connection resolves through `socket.getaddrinfo` in the calling thread, where the connect-time check sits. |
 
 ### Functions
 
@@ -2698,9 +2700,13 @@ Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueEr
 
 ### yb.download.bounded.CHECKED_REQUEST_HANDLERS *= frozenset({'Requests', 'Urllib', 'Websockets'})*
 
-Request handlers whose every connection resolves through `socket.getaddrinfo`
+their redirects pass
+`_check_redirects()`, and their every connection resolves through `socket.getaddrinfo`
 in the calling thread, where the connect-time check sits. Others (curl_cffi’s,
 whose libcurl resolves and follows redirects in C) are removed while it runs.
+
+* **Type:**
+  The request handlers a non-default `validate_target` keeps
 
 ### yb.download.bounded.COPYRIGHT_NOTICE *= "Downloaded from a user-supplied link — respect the source's copyright and terms of service; you are responsible for having the right to use it."*
 
@@ -2757,8 +2763,8 @@ Download the audio of one video link as mp3, refusing what exceeds the caps.
 
 Order: `validate_target` on `url` (before any network); one yt-dlp
 session whose every request (page, embedded page, manifest, media, fragment)
-passes `validate_target` first, whose every connection (each redirect hop
-included) goes only to an address `validate_target` accepts, and whose
+passes `validate_target` first, each redirect hop included, whose every
+connection goes only to an address `validate_target` accepts, and whose
 final URL after redirects passes it too; a metadata pass that refuses playlists, live streams and over-long
 sources before any media bytes; the download of those same formats (no
 second extraction), aborted past `max_bytes` or `timeout_s` even when
@@ -2778,7 +2784,8 @@ never collide); on any failure that directory is removed.
     every received chunk (a stalled connection is bounded by yt-dlp’s
     socket timeout).
   * **validate_target** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – Raises `ValueError` to refuse a URL; see
-    [`require_http_url()`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.require_http_url). Applied to every URL yt-dlp requests, and
+    [`require_http_url()`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.require_http_url). Applied to every URL yt-dlp requests (each
+    redirect hop before it is followed, except under the default), and
     to every address it connects to, as an IP-literal URL
     (`http://10.0.0.1:443/`; see [`yb.download.egress`](_autosummary/yb.download.egress.html.md#module-yb.download.egress)), so a
     validator that refuses internal addresses also stops DNS rebinding
@@ -2786,8 +2793,8 @@ never collide); on any failure that directory is removed.
     other than the default, impersonation (curl_cffi) is not used, since
     libcurl resolves out of the check’s reach. A connection to the
     deployment’s proxy (`extra_opts["proxy"]` or the `*_PROXY`
-    environment) passes: the proxy connects to the target, so the egress
-    rule for proxied requests belongs there.
+    environment) passes: the proxy connects to the target, so the URLs are
+    checked here and the address rule for proxied requests belongs there.
   * **extra_opts** ([`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Deployment yt-dlp options, restricted to
     [`DEPLOYMENT_OPT_KEYS`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.DEPLOYMENT_OPT_KEYS) (credentials, cookies, proxy); anything
     else raises, so no option can widen a cap or redirect the output.
@@ -2806,6 +2813,7 @@ never collide); on any failure that directory is removed.
   * [**AudioSourceError**](_autosummary/yb.download.bounded.html.md#yb.download.bounded.AudioSourceError) – yt-dlp could not get audio from the link.
   * [**RateLimitedError**](_autosummary/yb.download.html.md#yb.download.RateLimitedError) – The source is rate-limiting or bot-checking this
         client (a `RuntimeError`: retry later, the link may be fine).
+  * [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – This yt-dlp has no request handler the checks can hook.
 * **Return type:**
   [`AudioDownload`](_autosummary/yb.download.bounded.html.md#yb.download.bounded.AudioDownload)
 
@@ -6865,8 +6873,8 @@ batched call per 50 videos on the API backend (1 quota unit), or one page fetch
 per video when scraping.
 
 **What each backend can actually tell you about engagement** (measured, not
-assumed): the API gives views, likes and comments. The scrape gives \*\*views
-only\*\* – YouTube no longer ships the like count in the watch page HTML for a
+assumed): the API gives views, likes and comments. The scrape gives **views
+only** – YouTube no longer ships the like count in the watch page HTML for a
 signed-out request, so `likes` comes back `None` there rather than wrong.
 [`rank_by_engagement()`](_autosummary/yb.youtube.search.html.md#yb.youtube.search.rank_by_engagement) degrades to ranking on reach alone when likes are
 missing; enabling the Data API is what makes approval-weighted ranking possible.
@@ -7163,18 +7171,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 00:12 UTC** from commit 58b4208 on branch main, for **yb 0.1.55** (from pyproject.toml).
+This documentation was built on **2026-12-23 20:53 UTC** from commit 0089993 on branch main, for **yb 0.1.56** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.55) is behind the latest release on PyPI (0.1.56): `pip install yb` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 58b4208749f3229cc7874cf741ad29a0bb2f73d6 |
+| Commit              | 0089993188a94b26a153f91d67e944dfd5d28255 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7185,15 +7191,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/yb                                                                   |
-| Run          | 51205241515                                                                   |
+| Run          | 51435322215                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 58b4208749f3229cc7874cf741ad29a0bb2f73d6 (in the history of the built commit) |
+| Event commit | 0089993188a94b26a153f91d67e944dfd5d28255 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -7212,14 +7218,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.56, newer than the documented version (0.1.55).
+Latest release: 0.1.56, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/yb && cd yb
-git checkout 58b4208749f3229cc7874cf741ad29a0bb2f73d6
-pip install "epythet==0.2.26"
+git checkout 0089993188a94b26a153f91d67e944dfd5d28255
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

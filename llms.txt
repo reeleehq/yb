@@ -38,7 +38,7 @@
 - [yb.youtube.search](_autosummary/yb.youtube.search.html.md): Search YouTube for videos, with engagement numbers to rank them by.
 - [yb.youtube.stats](_autosummary/yb.youtube.stats.html.md): Read live video metadata &amp; engagement numbers from the YouTube Data API v3.
 - [For AI agents](ai-agents.html.md): yb ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 00:12 UTC from commit 58b4208 on branch main, for yb 0.1....
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 20:53 UTC from commit 0089993 on branch main, for yb 0.1....
 
 ## Optional
 

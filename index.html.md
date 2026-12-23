@@ -24,7 +24,7 @@ yb.prepare_and_publish(
 ## Why
 
 `yb` separates **what** you publish from **where** you publish it. A media file
-is turned into a platform-neutral [`PublicationContent`](yb/content.py) — title,
+is turned into a platform-neutral [`PublicationContent`]() — title,
 description, keywords, chapters, captions, thumbnail — and thin *adapters* map
 that onto each destination’s API. The media work itself (transcription, chapter
 detection, thumbnails, dubbing/translation) lives in the

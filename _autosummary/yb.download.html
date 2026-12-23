@@ -1042,8 +1042,8 @@ the target format (no pointless re-encode, no generation loss).</p>
 <dd><p>Download the audio of one video link as mp3, refusing what exceeds the caps.</p>
 <p>Order: <code class="docutils literal notranslate"><span class="pre">validate_target</span></code> on <code class="docutils literal notranslate"><span class="pre">url</span></code> (before any network); one yt-dlp
 session whose every request (page, embedded page, manifest, media, fragment)
-passes <code class="docutils literal notranslate"><span class="pre">validate_target</span></code> first, whose every connection (each redirect hop
-included) goes only to an address <code class="docutils literal notranslate"><span class="pre">validate_target</span></code> accepts, and whose
+passes <code class="docutils literal notranslate"><span class="pre">validate_target</span></code> first, each redirect hop included, whose every
+connection goes only to an address <code class="docutils literal notranslate"><span class="pre">validate_target</span></code> accepts, and whose
 final URL after redirects passes it too; a metadata pass that refuses playlists, live streams and over-long
 sources before any media bytes; the download of those same formats (no
 second extraction), aborted past <code class="docutils literal notranslate"><span class="pre">max_bytes</span></code> or <code class="docutils literal notranslate"><span class="pre">timeout_s</span></code> even when
@@ -1064,7 +1064,8 @@ duration passes this check and is bounded by <code class="docutils literal notra
 every received chunk (a stalled connection is bounded by yt-dlp’s
 socket timeout).</p></li>
 <li><p><strong>validate_target</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a>[[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>], <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span>]</span>) – Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> to refuse a URL; see
-<a class="reference internal" href="#yb.download.require_http_url" title="yb.download.require_http_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">require_http_url()</span></code></a>. Applied to every URL yt-dlp requests, and
+<a class="reference internal" href="#yb.download.require_http_url" title="yb.download.require_http_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">require_http_url()</span></code></a>. Applied to every URL yt-dlp requests (each
+redirect hop before it is followed, except under the default), and
 to every address it connects to, as an IP-literal URL
 (<code class="docutils literal notranslate"><span class="pre">http://10.0.0.1:443/</span></code>; see <a class="reference internal" href="yb.download.egress.html#module-yb.download.egress" title="yb.download.egress"><code class="xref py py-mod docutils literal notranslate"><span class="pre">yb.download.egress</span></code></a>), so a
 validator that refuses internal addresses also stops DNS rebinding
@@ -1072,8 +1073,8 @@ and redirect hops into them before they connect. With a validator
 other than the default, impersonation (curl_cffi) is not used, since
 libcurl resolves out of the check’s reach. A connection to the
 deployment’s proxy (<code class="docutils literal notranslate"><span class="pre">extra_opts[&quot;proxy&quot;]</span></code> or the <code class="docutils literal notranslate"><span class="pre">*_PROXY</span></code>
-environment) passes: the proxy connects to the target, so the egress
-rule for proxied requests belongs there.</p></li>
+environment) passes: the proxy connects to the target, so the URLs are
+checked here and the address rule for proxied requests belongs there.</p></li>
 <li><p><strong>extra_opts</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Deployment yt-dlp options, restricted to
 <code class="xref py py-data docutils literal notranslate"><span class="pre">DEPLOYMENT_OPT_KEYS</span></code> (credentials, cookies, proxy); anything
 else raises, so no option can widen a cap or redirect the output.</p></li>
@@ -1095,6 +1096,7 @@ not do it with the operator’s account by accident. Pass a path (or
 <li><p><a class="reference internal" href="#yb.download.AudioSourceError" title="yb.download.AudioSourceError"><strong>AudioSourceError</strong></a> – yt-dlp could not get audio from the link.</p></li>
 <li><p><a class="reference internal" href="#yb.download.RateLimitedError" title="yb.download.RateLimitedError"><strong>RateLimitedError</strong></a> – The source is rate-limiting or bot-checking this
     client (a <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>: retry later, the link may be fine).</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – This yt-dlp has no request handler the checks can hook.</p></li>
 </ul>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -1861,7 +1863,7 @@ the title/duration/chapters before deciding to download.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=a7cecc57"></script>
+</div><script src="../_static/documentation_options.js?v=877f56bc"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

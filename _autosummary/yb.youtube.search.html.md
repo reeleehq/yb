@@ -36,8 +36,8 @@ batched call per 50 videos on the API backend (1 quota unit), or one page fetch
 per video when scraping.
 
 **What each backend can actually tell you about engagement** (measured, not
-assumed): the API gives views, likes and comments. The scrape gives \*\*views
-only\*\* – YouTube no longer ships the like count in the watch page HTML for a
+assumed): the API gives views, likes and comments. The scrape gives **views
+only** – YouTube no longer ships the like count in the watch page HTML for a
 signed-out request, so `likes` comes back `None` there rather than wrong.
 [`rank_by_engagement()`](#yb.youtube.search.rank_by_engagement) degrades to ranking on reach alone when likes are
 missing; enabling the Data API is what makes approval-weighted ranking possible.

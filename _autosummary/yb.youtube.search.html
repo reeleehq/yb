@@ -315,8 +315,8 @@ silently degraded search is never mistaken for a good one.</p>
 batched call per 50 videos on the API backend (1 quota unit), or one page fetch
 per video when scraping.</p>
 <p><strong>What each backend can actually tell you about engagement</strong> (measured, not
-assumed): the API gives views, likes and comments. The scrape gives **views
-only** – YouTube no longer ships the like count in the watch page HTML for a
+assumed): the API gives views, likes and comments. The scrape gives <strong>views
+only</strong> – YouTube no longer ships the like count in the watch page HTML for a
 signed-out request, so <code class="docutils literal notranslate"><span class="pre">likes</span></code> comes back <code class="docutils literal notranslate"><span class="pre">None</span></code> there rather than wrong.
 <a class="reference internal" href="#yb.youtube.search.rank_by_engagement" title="yb.youtube.search.rank_by_engagement"><code class="xref py py-func docutils literal notranslate"><span class="pre">rank_by_engagement()</span></code></a> degrades to ranking on reach alone when likes are
 missing; enabling the Data API is what makes approval-weighted ranking possible.</p>
@@ -522,7 +522,7 @@ makes an English video look like a local one.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=a7cecc57"></script>
+</div><script src="../_static/documentation_options.js?v=877f56bc"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

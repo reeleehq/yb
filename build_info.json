@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T00:12:02Z",
+  "built_at": "2026-12-23T20:53:20Z",
   "package": {
     "name": "yb",
-    "version": "0.1.55",
+    "version": "0.1.56",
     "display_name": "yb",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "58b4208749f3229cc7874cf741ad29a0bb2f73d6",
-    "short_commit": "58b4208",
+    "commit": "0089993188a94b26a153f91d67e944dfd5d28255",
+    "short_commit": "0089993",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/yb",
-    "commit_url": "https://github.com/reeleehq/yb/commit/58b4208749f3229cc7874cf741ad29a0bb2f73d6",
+    "commit_url": "https://github.com/reeleehq/yb/commit/0089993188a94b26a153f91d67e944dfd5d28255",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/yb",
-    "sha": "58b4208749f3229cc7874cf741ad29a0bb2f73d6",
+    "sha": "0089993188a94b26a153f91d67e944dfd5d28255",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51205241515",
-    "run_url": "https://github.com/reeleehq/yb/actions/runs/51205241515",
+    "run_id": "51435322215",
+    "run_url": "https://github.com/reeleehq/yb/actions/runs/51435322215",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.1.56",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/yb && cd yb\ngit checkout 58b4208749f3229cc7874cf741ad29a0bb2f73d6\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/yb && cd yb\ngit checkout 0089993188a94b26a153f91d67e944dfd5d28255\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.1.55) is behind the latest release on PyPI (0.1.56): `pip install yb` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

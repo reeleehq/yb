@@ -518,8 +518,8 @@ Download the audio of one video link as mp3, refusing what exceeds the caps.
 
 Order: `validate_target` on `url` (before any network); one yt-dlp
 session whose every request (page, embedded page, manifest, media, fragment)
-passes `validate_target` first, whose every connection (each redirect hop
-included) goes only to an address `validate_target` accepts, and whose
+passes `validate_target` first, each redirect hop included, whose every
+connection goes only to an address `validate_target` accepts, and whose
 final URL after redirects passes it too; a metadata pass that refuses playlists, live streams and over-long
 sources before any media bytes; the download of those same formats (no
 second extraction), aborted past `max_bytes` or `timeout_s` even when
@@ -539,7 +539,8 @@ never collide); on any failure that directory is removed.
     every received chunk (a stalled connection is bounded by yt-dlp’s
     socket timeout).
   * **validate_target** ([`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – Raises `ValueError` to refuse a URL; see
-    [`require_http_url()`](#yb.download.require_http_url). Applied to every URL yt-dlp requests, and
+    [`require_http_url()`](#yb.download.require_http_url). Applied to every URL yt-dlp requests (each
+    redirect hop before it is followed, except under the default), and
     to every address it connects to, as an IP-literal URL
     (`http://10.0.0.1:443/`; see [`yb.download.egress`](yb.download.egress.html.md#module-yb.download.egress)), so a
     validator that refuses internal addresses also stops DNS rebinding
@@ -547,8 +548,8 @@ never collide); on any failure that directory is removed.
     other than the default, impersonation (curl_cffi) is not used, since
     libcurl resolves out of the check’s reach. A connection to the
     deployment’s proxy (`extra_opts["proxy"]` or the `*_PROXY`
-    environment) passes: the proxy connects to the target, so the egress
-    rule for proxied requests belongs there.
+    environment) passes: the proxy connects to the target, so the URLs are
+    checked here and the address rule for proxied requests belongs there.
   * **extra_opts** ([`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Deployment yt-dlp options, restricted to
     `DEPLOYMENT_OPT_KEYS` (credentials, cookies, proxy); anything
     else raises, so no option can widen a cap or redirect the output.
@@ -567,6 +568,7 @@ never collide); on any failure that directory is removed.
   * [**AudioSourceError**](#yb.download.AudioSourceError) – yt-dlp could not get audio from the link.
   * [**RateLimitedError**](#yb.download.RateLimitedError) – The source is rate-limiting or bot-checking this
         client (a `RuntimeError`: retry later, the link may be fine).
+  * [**RuntimeError**](https://docs.python.org/3/builtins/exceptions.html#RuntimeError) – This yt-dlp has no request handler the checks can hook.
 * **Return type:**
   [`AudioDownload`](yb.download.bounded.html.md#yb.download.bounded.AudioDownload)
 
