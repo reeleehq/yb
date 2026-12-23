@@ -829,6 +829,117 @@ def test_a_hop_refused_by_name_is_never_requested(
 
 
 @pytest.mark.parametrize("handler", ["Urllib", "Requests"])
+@pytest.mark.parametrize(
+    "host", ["%72ebind.test", "rebind%2etest", "u:p@rebind%2Etest"]
+)
+def test_an_encoded_host_does_not_hide_a_refused_name(
+    redirecting, monkeypatch, tmp_path, handler, host
+):
+    """urllib decodes the host after the check: ``%72ebind.test`` is ``rebind.test``."""
+    _only_handler(monkeypatch, handler)
+    start, hop_hits, set_hop = redirecting
+    set_hop(host)
+    port = start.rsplit(":", 1)[1].split("/")[0]
+    for link in (start, f"http://{host}:{port}/token"):  # as a hop, and as the link
+        with pytest.raises(
+            AudioTargetError, match="percent-encoded|not an allowed host"
+        ):
+            download_audio_bounded(
+                link, download_dir=tmp_path, validate_target=_refuse_rebind_test
+            )
+    assert hop_hits == [] and leftovers(tmp_path) == []
+
+
+def test_a_malformed_first_location_does_not_open_a_second_way(fake_dns, tmp_path):
+    """requests fails on it, so yt-dlp starts the chain again on urllib."""
+
+    class Hop(_Recorder):
+        hits = []
+
+    hop = _serve(Hop)
+
+    class Public(_Recorder):
+        hits = []
+
+        def do_GET(self):
+            first = not type(self).hits
+            encoded = f"http://%72ebind.test:{hop.server_port}/token"
+            type(self).redirect_to = "http://[::1/x" if first else encoded
+            super().do_GET()
+
+    public = _serve(Public)
+    try:
+        with pytest.raises((AudioTargetError, AudioSourceError)):
+            download_audio_bounded(
+                f"http://127.0.0.1:{public.server_port}/redirect",
+                download_dir=tmp_path,
+                validate_target=_refuse_rebind_test,
+            )
+    finally:
+        public.shutdown()
+        hop.shutdown()
+    assert Public.hits and Hop.hits == []
+
+
+def test_a_refused_hop_does_not_show_the_servers_url(redirecting, tmp_path):
+    start, _, set_hop = redirecting
+    set_hop("user:secret@rebind.test")
+
+    def refuse(url):
+        if "rebind.test" in url:
+            raise ValueError("not an allowed host")
+
+    with pytest.raises(AudioTargetError, match="not an allowed host") as refused:
+        download_audio_bounded(start, download_dir=tmp_path, validate_target=refuse)
+    assert "secret" not in str(refused.value) and "/token" not in str(refused.value)
+
+
+@pytest.mark.parametrize("handler", ["Urllib", "Requests"])
+def test_a_redirect_chain_stops_at_the_deadline(
+    fake_dns, monkeypatch, tmp_path, handler
+):
+    _only_handler(monkeypatch, handler)
+
+    class Slow(_Recorder):
+        hits = []
+
+        def do_GET(self):
+            threading.Event().wait(0.3)
+            type(self).redirect_to = f"/redirect?{len(type(self).hits)}"
+            self.path = "/redirect"
+            super().do_GET()
+
+    server = _serve(Slow)
+    try:
+        with pytest.raises(AudioLimitError, match="time limit"):
+            download_audio_bounded(
+                f"http://127.0.0.1:{server.server_port}/redirect",
+                download_dir=tmp_path,
+                validate_target=lambda url: None,
+                timeout_s=0.5,
+            )
+    finally:
+        server.shutdown()
+    assert len(Slow.hits) < 5
+
+
+def test_a_yt_dlp_without_request_handlers_is_an_error():
+    from yt_dlp import YoutubeDL
+
+    with YoutubeDL({"quiet": True}) as ydl:
+        director = ydl._request_director
+        ydl._request_director = None
+        try:
+            with pytest.raises(RuntimeError, match="no request handlers"):
+                bounded._keep_checked_handlers(ydl)
+            with pytest.raises(RuntimeError, match="no request handlers"):
+                bounded._check_redirects(ydl, _refuse_rebind_test, 0.0)
+        finally:
+            ydl._request_director = director
+    bounded._keep_checked_handlers(object())  # a stand-in has nothing to check
+
+
+@pytest.mark.parametrize("handler", ["Urllib", "Requests"])
 def test_an_allowed_hop_is_followed(redirecting, monkeypatch, tmp_path, handler):
     _only_handler(monkeypatch, handler)
     start, hop_hits, set_hop = redirecting

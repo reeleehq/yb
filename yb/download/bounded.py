@@ -141,13 +141,27 @@ CHECKED_REQUEST_HANDLERS = frozenset({"Urllib", "Requests", "Websockets"})
 
 
 def _validated(validate: TargetValidator, url: str) -> None:
-    """Run ``validate`` on ``url``; its ``ValueError`` becomes an :class:`AudioTargetError`."""
+    """Run ``validate`` on ``url``; its ``ValueError`` becomes an :class:`AudioTargetError`.
+
+    A percent-encoded host is refused outright: urllib decodes it before connecting, so
+    the validator would judge ``%6cocalhost`` and the request go to ``localhost``.
+    """
+    if validate is not require_http_url and "%" in _host_and_port(url):
+        raise AudioTargetError("the URL's host name is percent-encoded")
     try:
         validate(url)
     except AudioTargetError:
         raise
     except ValueError as exc:
         raise AudioTargetError(str(exc)) from exc
+
+
+def _host_and_port(url: str) -> str:
+    """The ``host:port`` of ``url``, without its credentials (``""`` when malformed)."""
+    try:
+        return urllib.parse.urlsplit(url).netloc.rpartition("@")[2]
+    except ValueError:
+        return ""
 
 
 def require_http_url(url: str) -> None:
@@ -304,8 +318,11 @@ def _guard_requests(ydl: Any, validate: TargetValidator, deadline: float) -> Non
     response ends at (after redirects, which the HTTP layer follows itself) is
     checked too, so a redirect into a refused host never yields its content.
     The HTTP layer follows redirects itself, so the hops in between never pass
-    through here: :func:`_connect_guard` has each checked before it is requested.
+    through here: :func:`_check_redirects` has each checked before it is requested
+    (unless ``validate`` is the default floor, :func:`require_http_url`).
     """
+    if validate is not require_http_url:
+        _check_redirects(ydl, validate, deadline)
     urlopen = ydl.urlopen
 
     def guarded(req):
@@ -391,31 +408,51 @@ def _proxy_endpoints(ydl: Any) -> frozenset:
     return frozenset(out)
 
 
+def _request_handlers(ydl: Any) -> dict[str, Any]:
+    """``ydl``'s request handlers by key; a stand-in for ``YoutubeDL`` (tests) has none.
+
+    A real one without them is a yt-dlp these checks do not know: an error, not an
+    unchecked download.
+    """
+    from yt_dlp import YoutubeDL
+
+    director = getattr(ydl, "_request_director", None)
+    if director is None and isinstance(ydl, YoutubeDL):
+        raise RuntimeError("this yt-dlp has no request handlers to check")
+    return {} if director is None else director.handlers
+
+
 def _keep_checked_handlers(ydl: Any) -> None:
     """Remove the request handlers the connect-time check cannot see."""
-    director = getattr(ydl, "_request_director", None)
-    if director is None:  # a stand-in YoutubeDL (tests)
-        return
-    for key in list(director.handlers):
+    handlers = _request_handlers(ydl)
+    for key in list(handlers):
         if key not in CHECKED_REQUEST_HANDLERS:
-            director.handlers.pop(key).close()
+            handlers.pop(key).close()
 
 
-def _refusing_hop(validate: TargetValidator) -> Callable[[str], None]:
-    """``validate`` as a check of a redirect target, raising what yt-dlp passes on.
+def _refusing_hop(validate: TargetValidator, deadline: float) -> Callable[[str], None]:
+    """``validate`` and the deadline as a check of a redirect target, raising what
+    yt-dlp passes on.
 
     An error of another type is one more handler to try, to yt-dlp; its own
-    ``RequestError`` ends the request, with our refusal as the cause.
+    ``RequestError`` ends the request, with our refusal as the cause. The refusal names
+    the hop's host only: the rest of the URL is the server's, and may hold a token.
     """
     from yt_dlp.networking.exceptions import RequestError
 
     def check(url: str) -> None:
         try:
+            _check_deadline(deadline)
             with no_address_check():  # the URL check's own lookups are not connections
-                validate(url)
+                _validated(validate, url)
+            return
+        except AudioLimitError as exc:
+            refusal: Exception = exc
         except Exception as exc:  # a validator's bug refuses too (fail closed)
-            refusal = AudioTargetError(f"refused to connect to {url}: {exc}")
-            raise RequestError(cause=refusal) from refusal
+            refusal = AudioTargetError(
+                f"refused to connect to {_host_and_port(url)} (a redirect): {exc}"
+            )
+        raise RequestError(cause=refusal) from refusal
 
     return check
 
@@ -440,7 +477,9 @@ def _check_urllib_redirects(opener: Any, check: Callable[[str], None]) -> None:
 
 
 def _check_requests_redirects(session: Any, check: Callable[[str], None]) -> None:
-    """Have a requests session ``check`` each URL it sends to, redirect hops included."""
+    """Have a requests session ``check`` each URL it sends to, redirect hops included.
+
+    The first URL is checked a second time here, in the form requests gives it."""
     send = session.send
 
     def checked(request, **kwargs):
@@ -458,7 +497,7 @@ _REDIRECT_CHECKS = {
 }
 
 
-def _check_redirects(ydl: Any, validate: TargetValidator) -> None:
+def _check_redirects(ydl: Any, validate: TargetValidator, deadline: float) -> None:
     """Pass every redirect hop's URL through ``validate`` before it is requested.
 
     :func:`_connect_guard`'s address check does not see the hop's name, and through a
@@ -467,12 +506,10 @@ def _check_redirects(ydl: Any, validate: TargetValidator) -> None:
     before its first request. A handler that no longer makes one is an error, not an
     unchecked download.
     """
-    director = getattr(ydl, "_request_director", None)
-    if director is None:  # a stand-in YoutubeDL (tests)
-        return
-    check = _refusing_hop(validate)
+    check = _refusing_hop(validate, deadline)
+    handlers = _request_handlers(ydl)
     for key, install in _REDIRECT_CHECKS.items():
-        handler = director.handlers.get(key)
+        handler = handlers.get(key)
         if handler is None:
             continue
         create = handler._create_instance
@@ -492,8 +529,7 @@ def _connect_guard(validate: TargetValidator, ydl: Any) -> Iterator[None]:
     Skipped for the default floor (:func:`require_http_url` accepts any address).
     Otherwise only request handlers that resolve in Python are kept (impersonation,
     which needs curl_cffi, is then unavailable: a request that requires it fails
-    as a source error), and each redirect hop's URL is checked before it is followed
-    (:func:`_check_redirects`), whoever looks its name up. Connections to the deployment's proxies pass: a proxy
+    as a source error). Connections to the deployment's proxies pass: a proxy
     resolves the target itself, so the egress rule for proxied requests belongs
     there. Every direct connection, including one a ``no_proxy`` list sends
     around the proxy, is checked.
@@ -502,7 +538,6 @@ def _connect_guard(validate: TargetValidator, ydl: Any) -> Iterator[None]:
         yield
         return
     _keep_checked_handlers(ydl)
-    _check_redirects(ydl, validate)
     with address_check(_address_rule(validate, trusted=_proxy_endpoints(ydl))):
         yield
 
