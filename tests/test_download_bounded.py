@@ -984,6 +984,46 @@ def test_a_hop_through_a_proxy_is_checked(fake_dns, monkeypatch, tmp_path, handl
 
 
 @pytest.mark.parametrize("handler", ["Urllib", "Requests"])
+def test_a_hops_credentials_cannot_write_the_proxys_request(
+    fake_dns, monkeypatch, tmp_path, handler
+):
+    """urllib decodes the whole host part, credentials included, into ``CONNECT``."""
+    _only_handler(monkeypatch, handler)
+    monkeypatch.delenv("NO_PROXY", raising=False)
+
+    class Proxy(_Recorder):
+        hits = []
+
+        def do_GET(self):
+            type(self).hits.append(self.raw_requestline)
+            self.send_response(302)
+            injected = "rebind.test%3A443%20HTTP%2F1.1%0D%0A%20x"
+            self.send_header("Location", f"https://{injected}@ok.test:443/x")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def do_CONNECT(self):
+            type(self).hits.append(self.raw_requestline)
+            self.send_error(502)
+
+    proxy = _serve(Proxy)
+    try:
+        with pytest.raises((AudioTargetError, AudioSourceError)) as refused:
+            download_audio_bounded(
+                "http://public.test/a",
+                download_dir=tmp_path,
+                validate_target=_refuse_rebind_test,
+                extra_opts={"proxy": f"http://127.0.0.1:{proxy.server_port}"},
+            )
+    finally:
+        proxy.shutdown()
+    assert not any(b"rebind.test" in line for line in Proxy.hits)
+    if handler == "Urllib":
+        assert len(Proxy.hits) == 1
+        assert "may not carry credentials" in str(refused.value)
+
+
+@pytest.mark.parametrize("handler", ["Urllib", "Requests"])
 def test_a_hop_whose_name_rebinds_is_refused_at_its_address(
     redirecting, monkeypatch, tmp_path, handler
 ):

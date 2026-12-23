@@ -430,21 +430,25 @@ def _keep_checked_handlers(ydl: Any) -> None:
             handlers.pop(key).close()
 
 
-def _refusing_hop(validate: TargetValidator, deadline: float) -> Callable[[str], None]:
+def _refusing_hop(validate: TargetValidator, deadline: float) -> Callable[..., None]:
     """``validate`` and the deadline as a check of a redirect target, raising what
     yt-dlp passes on.
 
     An error of another type is one more handler to try, to yt-dlp; its own
     ``RequestError`` ends the request, with our refusal as the cause. The refusal names
-    the hop's host only: the rest of the URL is the server's, and may hold a token.
+    the hop's host only (and what the validator's own message says): the rest of the
+    URL is the server's, and may hold a token. With ``credentials=False`` a hop with
+    a ``user@`` part is refused too.
     """
     from yt_dlp.networking.exceptions import RequestError
 
-    def check(url: str) -> None:
+    def check(url: str, *, credentials: bool = True) -> None:
         try:
             _check_deadline(deadline)
             with no_address_check():  # the URL check's own lookups are not connections
                 _validated(validate, url)
+            if not credentials and "@" in urllib.parse.urlsplit(url).netloc:
+                raise AudioTargetError("a redirect may not carry credentials")
             return
         except AudioLimitError as exc:
             refusal: Exception = exc
@@ -457,8 +461,12 @@ def _refusing_hop(validate: TargetValidator, deadline: float) -> Callable[[str],
     return check
 
 
-def _check_urllib_redirects(opener: Any, check: Callable[[str], None]) -> None:
-    """Have a urllib opener ``check`` each redirect's target before requesting it."""
+def _check_urllib_redirects(opener: Any, check: Callable[..., None]) -> None:
+    """Have a urllib opener ``check`` each redirect's target before requesting it.
+
+    A hop with credentials is refused: urllib never uses them, and it decodes them
+    into the host, where an encoded line break writes a proxy's request line anew.
+    """
     followers = [h for h in opener.handlers if hasattr(h, "redirect_request")]
     if not followers:
         raise RuntimeError("yt-dlp's urllib opener has no redirect handler to check")
@@ -467,7 +475,7 @@ def _check_urllib_redirects(opener: Any, check: Callable[[str], None]) -> None:
 
         def checked(req, fp, code, msg, headers, newurl, *, follow=follow):
             try:
-                check(newurl)
+                check(newurl, credentials=False)
             except BaseException:
                 fp.close()
                 raise
@@ -476,7 +484,7 @@ def _check_urllib_redirects(opener: Any, check: Callable[[str], None]) -> None:
         follower.redirect_request = checked
 
 
-def _check_requests_redirects(session: Any, check: Callable[[str], None]) -> None:
+def _check_requests_redirects(session: Any, check: Callable[..., None]) -> None:
     """Have a requests session ``check`` each URL it sends to, redirect hops included.
 
     The first URL is checked a second time here, in the form requests gives it."""
@@ -679,6 +687,7 @@ def download_audio_bounded(
         AudioSourceError: yt-dlp could not get audio from the link.
         RateLimitedError: The source is rate-limiting or bot-checking this
             client (a ``RuntimeError``: retry later, the link may be fine).
+        RuntimeError: This yt-dlp has no request handler the checks can hook.
     """
     ydl_cls = youtube_dl_cls()  # ImportError with the install hint, up front
     if max_bytes <= 0 or max_duration_s <= 0 or timeout_s <= 0:
