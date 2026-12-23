@@ -464,7 +464,7 @@ def _refusing_hop(validate: TargetValidator, deadline: float) -> Callable[..., N
 def _check_urllib_redirects(opener: Any, check: Callable[..., None]) -> None:
     """Have a urllib opener ``check`` each redirect's target before requesting it.
 
-    A hop with credentials is refused: urllib never uses them, and it decodes them
+    A hop with credentials is refused: urllib never logs in with them, and it decodes them
     into the host, where an encoded line break writes a proxy's request line anew.
     """
     followers = [h for h in opener.handlers if hasattr(h, "redirect_request")]

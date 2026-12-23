@@ -1020,6 +1020,7 @@ def test_a_hops_credentials_cannot_write_the_proxys_request(
     assert not any(b"rebind.test" in line for line in Proxy.hits)
     if handler == "Urllib":
         assert len(Proxy.hits) == 1
+        assert type(refused.value) is AudioTargetError
         assert "may not carry credentials" in str(refused.value)
 
 
