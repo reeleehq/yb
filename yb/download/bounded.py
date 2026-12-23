@@ -61,9 +61,11 @@ DEFAULT_TIMEOUT_S = 10 * 60
 GUARDED_PROTOCOLS = ("https", "http", "m3u8_native", "http_dash_segments")
 
 #: ffmpeg's names of the formats a recording comes in: containers of sound or video.
+#: The same list as ``braidio.media_input.MEDIA_FORMATS``: change both.
 MEDIA_FORMATS = (
-    "aac,ac3,aiff,amr,amrnb,amrwb,ape,asf,au,avi,caf,dsf,dts,eac3,flac,flv,matroska,"
-    "mov,mp3,mpc,mpc8,mpeg,mpegts,ogg,tta,voc,w64,wav,webm,wv"
+    "aac,ac3,aiff,amr,amrnb,amrwb,ape,asf,au,avi,caf,dsf,dts,dv,eac3,flac,flv,gif,"
+    "loas,matroska,mlp,mov,mp3,mpc,mpc8,mpeg,mpegts,mxf,nut,ogg,rm,tak,truehd,tta,"
+    "voc,w64,wav,webm,wv"
 )
 
 #: How much of a file is looked at: twice what ffmpeg reads to name its format.
@@ -206,9 +208,8 @@ def _conversion_args(max_bytes: int, deadline: float) -> dict[str, list[str]]:
     and a direct link reports no duration to refuse it by. So the conversion itself
     stops writing past ``max_bytes`` (``-fs``: the file ends just over the cap, which
     the size check then refuses), stops after the time left to the call in CPU
-    seconds (``-timelimit``), and reads local files only (``-protocol_whitelist``:
-    a downloaded playlist must not make ffmpeg fetch its segments) of the
-    :data:`MEDIA_FORMATS`.
+    seconds (``-timelimit``), and reads local files only (``-protocol_whitelist``),
+    in one of the :data:`MEDIA_FORMATS`.
     """
     seconds_left = max(1, math.ceil(deadline - time.monotonic()))
     return {

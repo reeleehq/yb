@@ -435,7 +435,7 @@ def test_a_small_source_that_decodes_to_a_huge_mp3_is_cut_at_max_bytes(tmp_path)
     assert seen_sizes and max(seen_sizes) < 3_000_000, seen_sizes
 
 
-#: Playlists served as if they were audio files, by path.
+#: Playlists, by path.
 _PLAYLISTS = {
     "/hls.mp3": b"ID3\x04\x00\x00\x00\x00\x00\x00#EXTM3U\n#EXTINF:2,\na.mp3\n",
     "/concat.mp3": b"ffconcat version 1.0\nfile a.mp3\n",
@@ -538,7 +538,6 @@ def test_real_ytdlp_stops_a_trickle_at_the_deadline(hostile, tmp_path):
 
 @pytest.mark.parametrize("path", sorted(_PLAYLISTS))
 def test_real_ytdlp_takes_a_recording_not_a_playlist(hostile, tmp_path, path):
-    """Whatever name and type it is served under, and before any conversion."""
     with pytest.raises(AudioSourceError, match="is a playlist"):
         download_audio_bounded(hostile + path, download_dir=tmp_path)
     assert leftovers(tmp_path) == []
